@@ -371,7 +371,9 @@ export default function MergePdfPage() {
                     className="block rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 hover:border-blue-300 hover:bg-blue-50/40 transition"
                   >
                     <p className="text-sm font-extrabold text-slate-900">{tool.title}</p>
-                    <p className="mt-0.5 text-xs text-slate-600 line-clamp-2">{tool.summary}</p>
+                    <p className="mt-0.5 text-xs text-slate-600 line-clamp-2">
+                      {tool.description}
+                    </p>
                   </Link>
                 </li>
               ))}

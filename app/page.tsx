@@ -47,27 +47,14 @@ function getCategoryAccent(category: ToolItem["category"]): string {
   }
 }
 
-function HomeDirectoryContent() {
-  const searchParams = useSearchParams();
-  const initialParam = searchParams.get("category");
-
-  const resolvedInitialCategory: CategoryFilter =
-    initialParam === "PDF Tools" ||
-    initialParam === "Image Tools" ||
-    initialParam === "Student Tools" ||
-    initialParam === "Developer Tools"
-      ? initialParam
-      : "All";
-
+function HomeDirectoryInner({
+  initialCategory,
+}: {
+  initialCategory: CategoryFilter;
+}) {
   const [query, setQuery] = useState<string>("");
-  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>(
-    resolvedInitialCategory
-  );
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>(initialCategory);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    setSelectedCategory(resolvedInitialCategory);
-  }, [resolvedInitialCategory]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -266,7 +253,7 @@ function HomeDirectoryContent() {
 
         <div className="rounded-2xl border border-slate-200/90 bg-white p-5 space-y-1.5">
           <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 text-xs font-extrabold">
-             devices
+            ⚡
           </div>
           <h2 className="text-base font-extrabold text-slate-900">Works on any device</h2>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -278,9 +265,35 @@ function HomeDirectoryContent() {
   );
 }
 
+function HomeDirectoryContent() {
+  const searchParams = useSearchParams();
+  const initialParam = searchParams.get("category");
+
+  const resolvedInitialCategory: CategoryFilter =
+    initialParam === "PDF Tools" ||
+    initialParam === "Image Tools" ||
+    initialParam === "Student Tools" ||
+    initialParam === "Developer Tools"
+      ? initialParam
+      : "All";
+
+  return (
+    <HomeDirectoryInner
+      key={resolvedInitialCategory}
+      initialCategory={resolvedInitialCategory}
+    />
+  );
+}
+
 export default function HomePage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-12 text-sm text-slate-500">Loading tools...</div>}>
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-slate-500">
+          Loading tools...
+        </div>
+      }
+    >
       <HomeDirectoryContent />
     </Suspense>
   );
