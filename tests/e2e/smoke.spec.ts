@@ -16,7 +16,7 @@ test.describe("SnapWorkKit Core Routes, Tools & Accessibility", () => {
   test("homepage loads, filters tools, and passes axe accessibility scan", async ({ page }) => {
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: /Fast Browser Tools That Never Upload Your Files/i })
+      page.getByRole("heading", { name: /Everyday file tools that stay on your device/i })
     ).toBeVisible();
 
     const searchBox = page.getByLabel(/Search browser tools/i);

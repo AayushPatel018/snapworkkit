@@ -123,14 +123,14 @@ function HomeDirectoryInner({
               placeholder="Try: merge pdf, 50kb photo, cgpa"
               className="min-h-[48px] w-full rounded-2xl border border-slate-300 bg-slate-50/80 pl-10 pr-20 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
             />
-            <kbd className="hidden sm:inline-flex items-center rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-500 absolute right-3 top-1/2 -translate-y-1/2">
+            <kbd className="hidden sm:inline-flex items-center rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-600 absolute right-3 top-1/2 -translate-y-1/2">
               Ctrl K
             </kbd>
           </div>
 
           {/* MOST USED Quick Pills */}
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
               Most used
             </span>
             {MOST_USED_LINKS.map((item) => (
@@ -171,7 +171,7 @@ function HomeDirectoryInner({
             })}
           </div>
 
-          <span className="text-xs font-semibold text-slate-500">
+          <span className="text-xs font-semibold text-slate-600">
             Showing {filteredTools.length} tool{filteredTools.length === 1 ? "" : "s"}
           </span>
         </div>
@@ -289,7 +289,7 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-slate-500">
+        <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-slate-600">
           Loading tools...
         </div>
       }
