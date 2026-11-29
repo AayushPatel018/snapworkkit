@@ -155,6 +155,14 @@ export const TOOL_ITEMS: ToolItem[] = [
     accent: "indigo",
   },
   {
+    title: "Base64 & URL Encoder / Decoder",
+    shortTitle: "Base64 & URL",
+    href: "/tools/base64-url-encoder",
+    category: "Developer Tools",
+    summary: "Encode or decode Base64 text, URLs, and files to Data URIs locally.",
+    accent: "indigo",
+  },
+  {
     title: "QR Code Studio",
     shortTitle: "QR Code Studio",
     href: "/tools/qr-code-generator",
