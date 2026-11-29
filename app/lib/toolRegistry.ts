@@ -131,6 +131,14 @@ export const TOOL_ITEMS: ToolItem[] = [
     accent: "amber",
   },
   {
+    title: "EMI, GST & SIP Calculator",
+    shortTitle: "EMI & GST Calc",
+    href: "/tools/financial-calculator",
+    category: "Student Tools",
+    summary: "Calculate loan EMI, CGST/SGST tax split, and SIP returns instantly.",
+    accent: "amber",
+  },
+  {
     title: "CSV to JSON Converter",
     shortTitle: "CSV to JSON",
     href: "/tools/csv-json-converter",
