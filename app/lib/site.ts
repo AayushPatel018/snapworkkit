@@ -10,13 +10,12 @@ export const SITE_URL = RAW_SITE_URL.replace(/\/+$/, "");
 
 export const BRAND_NAME = "SnapWorkKit";
 export const BRAND_TAGLINE =
-  "Free, privacy-first browser tools for PDFs, images, calculators, developer utilities, and AI prompts.";
+  "Merge and edit PDFs, compress photos, convert data and run quick calculators. Free, fast and no sign-up.";
 
 export const PRIMARY_NAV_LINKS: NavLinkItem[] = [
-  { label: "PDF Studio", href: "/tools/pdf-page-studio" },
-  { label: "Merge PDF", href: "/tools/merge-pdf" },
-  { label: "Compress", href: "/tools/image-compressor" },
-  { label: "QR Code", href: "/tools/qr-code-generator" },
-  { label: "AI Prompts", href: "/prompts" },
+  { label: "PDF", href: "/?category=PDF+Tools#all-tools" },
+  { label: "Image", href: "/?category=Image+Tools#all-tools" },
+  { label: "Student", href: "/?category=Student+Tools#all-tools" },
+  { label: "Developer", href: "/?category=Developer+Tools#all-tools" },
   { label: "Blog", href: "/blog" },
 ];
