@@ -45,11 +45,12 @@ const THEME_INIT_SCRIPT = `
 (function() {
   try {
     var t = localStorage.getItem('snapworkkit-theme');
-    if (t === 'dark' || t === 'sepia' || t === 'ocean' || t === 'light') {
-      document.documentElement.classList.add('theme-' + t);
-      if (t === 'dark') document.documentElement.classList.add('dark');
-      document.documentElement.dataset.theme = t;
-    }
+    var valid = (t === 'dark' || t === 'sepia' || t === 'ocean' || t === 'light') ? t : 'ocean';
+    var root = document.documentElement;
+    root.classList.remove('theme-light', 'theme-dark', 'theme-sepia', 'theme-ocean', 'dark');
+    root.classList.add('theme-' + valid);
+    if (valid === 'dark') root.classList.add('dark');
+    root.dataset.theme = valid;
   } catch (e) {}
 })();
 `;
@@ -60,7 +61,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="theme-ocean" data-theme="ocean" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

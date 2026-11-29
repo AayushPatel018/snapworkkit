@@ -5,6 +5,7 @@ import React, { useSyncExternalStore } from "react";
 export type SiteTheme = "light" | "dark" | "sepia" | "ocean";
 
 const STORAGE_KEY = "snapworkkit-theme";
+const DEFAULT_THEME: SiteTheme = "ocean";
 const VALID_THEMES: SiteTheme[] = ["light", "dark", "sepia", "ocean"];
 
 const THEME_OPTIONS: Array<{
@@ -12,10 +13,10 @@ const THEME_OPTIONS: Array<{
   label: string;
   swatchClass: string;
 }> = [
+  { id: "ocean", label: "Ocean", swatchClass: "bg-sky-200 border-sky-500" },
   { id: "light", label: "Light", swatchClass: "bg-white border-slate-300" },
   { id: "dark", label: "Dark", swatchClass: "bg-slate-900 border-slate-600" },
   { id: "sepia", label: "Warm", swatchClass: "bg-amber-100 border-amber-400" },
-  { id: "ocean", label: "Ocean", swatchClass: "bg-sky-200 border-sky-500" },
 ];
 
 export function applySiteTheme(theme: SiteTheme) {
@@ -38,7 +39,7 @@ function readStoredTheme(): SiteTheme {
   } catch {
     // Ignore storage restrictions
   }
-  return "light";
+  return DEFAULT_THEME;
 }
 
 function subscribeTheme(callback: () => void): () => void {
@@ -55,7 +56,7 @@ export default function ThemeSwitcher() {
   const theme = useSyncExternalStore<SiteTheme>(
     subscribeTheme,
     readStoredTheme,
-    () => "light"
+    () => DEFAULT_THEME
   );
 
   const handleSelect = (nextTheme: SiteTheme) => {
