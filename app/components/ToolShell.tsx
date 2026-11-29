@@ -1,154 +1,234 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
-import ToolBreadcrumb, { type BreadcrumbCrumb } from "@/app/components/ToolBreadcrumb";
-import { PrivacyBadge, SurfaceCard } from "@/app/components/ui";
 
 export interface RelatedToolLink {
   title: string;
   href: string;
-  category: string;
+  category?: string;
+}
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
 }
 
 export interface ToolShellProps {
   title: string;
-  subtitle?: string;
   description?: string;
-  accent?: string;
+  subtitle?: string;
   category?: string;
-  breadcrumbs?: BreadcrumbCrumb[];
+  accent?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  relatedTools?: RelatedToolLink[];
+  guideSection?: React.ReactNode;
   guideTitle?: string;
   guideText?: string;
-  children: React.ReactNode;
-  guideSection?: React.ReactNode;
   faqSection?: React.ReactNode;
-  relatedTools?: RelatedToolLink[];
-  adSlotLabel?: string;
+  children: React.ReactNode;
 }
 
-function formatAccentCategory(raw?: string): string {
-  const cleaned = raw?.trim() || "";
-  if (!cleaned) return "Browser Tool";
-  const lower = cleaned.toLowerCase();
-  if (lower === "red") return "PDF Tools";
-  if (lower === "purple") return "Image Tools";
-  if (lower === "emerald") return "AI & Productivity";
-  if (lower === "blue") return "Student & Calculators";
-  return cleaned;
+function resolveCategoryLabel(category?: string, accent?: string, breadcrumbs?: BreadcrumbItem[]): string | undefined {
+  if (category) return category;
+  if (breadcrumbs && breadcrumbs.length >= 2 && breadcrumbs[1].label) {
+    return breadcrumbs[1].label;
+  }
+  const normalized = (accent || "").toLowerCase();
+  if (normalized.includes("pdf") || normalized === "blue") return "PDF Tools";
+  if (normalized.includes("image") || normalized === "emerald") return "Image Tools";
+  if (normalized.includes("student") || normalized === "amber" || normalized === "purple") {
+    return "Student Tools";
+  }
+  if (normalized.includes("dev") || normalized === "indigo") return "Developer Tools";
+  return undefined;
+}
+
+function resolveCategoryHref(label?: string): string {
+  const normalized = (label || "").toLowerCase();
+  if (normalized.includes("pdf")) {
+    return "/?category=PDF+Tools#all-tools";
+  }
+  if (normalized.includes("image") || normalized.includes("photo")) {
+    return "/?category=Image+Tools#all-tools";
+  }
+  if (
+    normalized.includes("student") ||
+    normalized.includes("calculator") ||
+    normalized.includes("cgpa") ||
+    normalized.includes("attendance")
+  ) {
+    return "/?category=Student+Tools#all-tools";
+  }
+  if (
+    normalized.includes("developer") ||
+    normalized.includes("json") ||
+    normalized.includes("csv") ||
+    normalized.includes("qr") ||
+    normalized.includes("password") ||
+    normalized.includes("text")
+  ) {
+    return "/?category=Developer+Tools#all-tools";
+  }
+  return "/#all-tools";
 }
 
 export default function ToolShell({
   title,
-  subtitle,
   description,
-  accent,
+  subtitle,
   category,
+  accent,
   breadcrumbs,
+  relatedTools = [],
+  guideSection,
   guideTitle,
   guideText,
-  children,
-  guideSection,
   faqSection,
-  relatedTools = [],
-  adSlotLabel = "Sponsored Placement",
+  children,
 }: ToolShellProps) {
-  const resolvedCategory = category?.trim() || formatAccentCategory(accent);
-  const resolvedDescription = description?.trim() || subtitle?.trim() || "";
+  const resolvedDescription = description || subtitle || "";
+  const resolvedCategory = resolveCategoryLabel(category, accent, breadcrumbs);
+  const resolvedCategoryHref = resolveCategoryHref(resolvedCategory);
 
-  const resolvedBreadcrumbs: BreadcrumbCrumb[] =
+  const normalizedBreadcrumbs: BreadcrumbItem[] =
     breadcrumbs && breadcrumbs.length > 0
-      ? breadcrumbs
+      ? breadcrumbs.map((crumb, index) => {
+          const isLast = index === breadcrumbs.length - 1;
+          if (isLast || crumb.href) {
+            return crumb;
+          }
+          return {
+            ...crumb,
+            href: resolveCategoryHref(crumb.label),
+          };
+        })
       : [
           { label: "Home", href: "/" },
-          { label: resolvedCategory },
+          ...(resolvedCategory ? [{ label: resolvedCategory, href: resolvedCategoryHref }] : []),
           { label: title },
         ];
 
-  const resolvedGuideContent: React.ReactNode =
-    guideSection ??
-    (guideTitle || guideText ? (
+  const resolvedGuide =
+    guideSection ||
+    (guideTitle && guideText ? (
       <div className="space-y-2">
-        {guideTitle && (
-          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
-            {guideTitle}
-          </h2>
-        )}
-        {guideText && (
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            {guideText}
-          </p>
-        )}
+        <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">{guideTitle}</h2>
+        <p className="text-sm sm:text-base text-slate-600 leading-relaxed">{guideText}</p>
       </div>
     ) : null);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 sm:px-6 py-7 sm:py-11 space-y-7">
-      {/* Header: Tool-First Hierarchy */}
-      <header className="space-y-3">
-        <ToolBreadcrumb items={resolvedBreadcrumbs} />
+    <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+      {/* Clickable Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="text-xs sm:text-sm text-slate-500">
+        <ol className="flex flex-wrap items-center gap-1.5">
+          {normalizedBreadcrumbs.map((crumb, index) => {
+            const isLast = index === normalizedBreadcrumbs.length - 1;
+            return (
+              <React.Fragment key={`${crumb.label}-${index}`}>
+                {index > 0 && <li aria-hidden="true">/</li>}
+                <li>
+                  {crumb.href && !isLast ? (
+                    <Link
+                      href={crumb.href}
+                      className="text-blue-600 hover:text-blue-700 hover:underline font-medium transition"
+                    >
+                      {crumb.label}
+                    </Link>
+                  ) : (
+                    <span className={isLast ? "font-semibold text-slate-800" : ""}>
+                      {crumb.label}
+                    </span>
+                  )}
+                </li>
+              </React.Fragment>
+            );
+          })}
+        </ol>
+      </nav>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
-            {resolvedCategory}
+      {/* Tool Header with Clickable Category Badge */}
+      <header className="space-y-3 max-w-3xl">
+        <div className="flex flex-wrap items-center gap-2">
+          {resolvedCategory && (
+            <Link
+              href={resolvedCategoryHref}
+              className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition"
+            >
+              {resolvedCategory}
+            </Link>
+          )}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
+            <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
+            <span>100% Local Browser Processing • No File Uploads</span>
           </span>
-          <PrivacyBadge />
         </div>
 
-        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
           {title}
         </h1>
         {resolvedDescription && (
-          <p className="max-w-3xl text-sm sm:text-base text-slate-600 leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
             {resolvedDescription}
           </p>
         )}
       </header>
 
-      {/* Primary Interactive Tool Workspace */}
-      <SurfaceCard className="p-5 sm:p-7">{children}</SurfaceCard>
+      {/* Figma 2-Column Workspace Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left 8 Columns */}
+        <div className="lg:col-span-8 space-y-6">
+          <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-2xs">
+            {children}
+          </section>
 
-      {/* Reserved Non-Intrusive Ad Slot Container (Fixed Min-Height to Prevent CLS, Never Near Primary CTA) */}
-      <div
-        aria-label={adSlotLabel}
-        data-ad-slot="tool-below-workspace"
-        className="min-h-[90px] w-full rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 flex items-center justify-center text-[11px] font-medium text-slate-500"
-      >
-        <span>{adSlotLabel}</span>
-      </div>
+          {resolvedGuide && (
+            <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
+              {resolvedGuide}
+            </section>
+          )}
 
-      {/* Unique Tool Guide */}
-      {resolvedGuideContent && (
-        <SurfaceCard className="p-5 sm:p-7 space-y-3">{resolvedGuideContent}</SurfaceCard>
-      )}
+          {faqSection && (
+            <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
+              {faqSection}
+            </section>
+          )}
+        </div>
 
-      {/* Unique Tool FAQ */}
-      {faqSection && (
-        <SurfaceCard className="p-5 sm:p-7 space-y-4">{faqSection}</SurfaceCard>
-      )}
+        {/* Right 4 Columns */}
+        <aside className="lg:col-span-4 space-y-5">
+          {relatedTools.length > 0 && (
+            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-600">
+                Related tools
+              </h2>
+              <ul className="space-y-2">
+                {relatedTools.map((tool) => (
+                  <li key={tool.href}>
+                    <Link
+                      href={tool.href}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-3 hover:border-blue-300 hover:bg-blue-50/40 transition"
+                    >
+                      <span className="text-sm font-extrabold text-slate-900">{tool.title}</span>
+                      <span className="text-xs font-bold text-blue-600" aria-hidden="true">
+                        →
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
-      {/* Related Tools */}
-      {relatedTools.length > 0 && (
-        <SurfaceCard className="p-5 sm:p-7 space-y-4">
-          <h2 className="text-lg font-extrabold text-slate-900">
-            Related Browser Tools
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {relatedTools.map((tool) => (
-              <Link
-                key={tool.href}
-                href={tool.href}
-                className="min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 hover:border-blue-400 hover:bg-blue-50/50 transition flex flex-col justify-center"
-              >
-                <span className="text-[11px] font-bold text-blue-600">
-                  {tool.category}
-                </span>
-                <span className="text-sm font-bold text-slate-900">
-                  {tool.title} →
-                </span>
-              </Link>
-            ))}
+          <div
+            aria-label="Advertisement slot"
+            className="min-h-[250px] rounded-3xl border border-dashed border-slate-300 bg-slate-100/70 p-5 flex items-center justify-center text-center text-xs font-medium text-slate-600"
+          >
+            Ad space reserved. Shown only after AdSense approval.
           </div>
-        </SurfaceCard>
-      )}
+        </aside>
+      </div>
     </main>
   );
 }
