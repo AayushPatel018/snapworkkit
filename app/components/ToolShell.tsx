@@ -2,6 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { getRelatedTools } from "@/app/lib/toolRegistry";
 
 export interface RelatedToolLink {
   title: string;
@@ -80,13 +82,19 @@ export default function ToolShell({
   category,
   accent,
   breadcrumbs,
-  relatedTools = [],
+  relatedTools,
   guideSection,
   guideTitle,
   guideText,
   faqSection,
   children,
 }: ToolShellProps) {
+  const pathname = usePathname();
+  const resolvedRelatedTools =
+    relatedTools && relatedTools.length > 0
+      ? relatedTools
+      : getRelatedTools(pathname || "", 3);
+
   const resolvedDescription = description || subtitle || "";
   const resolvedCategory = resolveCategoryLabel(category, accent, breadcrumbs);
   const resolvedCategoryHref = resolveCategoryHref(resolvedCategory);
@@ -198,13 +206,13 @@ export default function ToolShell({
 
         {/* Right 4 Columns */}
         <aside className="lg:col-span-4 space-y-5">
-          {relatedTools.length > 0 && (
+          {resolvedRelatedTools.length > 0 && (
             <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
               <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-600">
                 Related tools
               </h2>
               <ul className="space-y-2">
-                {relatedTools.map((tool) => (
+                {resolvedRelatedTools.map((tool) => (
                   <li key={tool.href}>
                     <Link
                       href={tool.href}
