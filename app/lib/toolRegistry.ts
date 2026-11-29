@@ -1,104 +1,188 @@
 import type { RelatedToolLink } from "@/app/components/ToolShell";
 
 export interface ToolItem {
-  slug: string;
   title: string;
   shortTitle: string;
+  href: string;
   category: "PDF Tools" | "Image Tools" | "Student Tools" | "Developer Tools";
   summary: string;
-  href: string;
-  featured?: boolean;
+  accent: "blue" | "emerald" | "amber" | "indigo" | "purple";
 }
 
 export const TOOL_ITEMS: ToolItem[] = [
   {
-    slug: "pdf-page-studio",
-    title: "PDF Page Studio (Rotate, Reverse, Extract & Number)",
+    title: "PDF Page Studio",
     shortTitle: "PDF Page Studio",
-    category: "PDF Tools",
-    summary:
-      "Rotate pages, reverse page order, extract page ranges, remove pages, or add page numbers locally in your browser.",
     href: "/tools/pdf-page-studio",
-    featured: true,
-  },
-  {
-    slug: "merge-pdf",
-    title: "Merge PDF Files",
-    shortTitle: "Merge PDF",
     category: "PDF Tools",
-    summary: "Combine multiple PDF files into a single document directly in your browser.",
+    summary: "Rotate, reverse, extract or remove pages, and add page numbers.",
+    accent: "blue",
+  },
+  {
+    title: "Merge PDF",
+    shortTitle: "Merge PDF",
     href: "/tools/merge-pdf",
-    featured: true,
+    category: "PDF Tools",
+    summary: "Combine several PDFs into one, in the order you choose.",
+    accent: "blue",
   },
   {
-    slug: "image-compressor",
-    title: "Exam Form Image Compressor",
+    title: "Rotate PDF Pages",
+    shortTitle: "Rotate PDF",
+    href: "/tools/rotate-pdf",
+    category: "PDF Tools",
+    summary: "Rotate PDF pages 90° or 180° permanently in your browser.",
+    accent: "blue",
+  },
+  {
+    title: "Reverse PDF Order",
+    shortTitle: "Reverse PDF",
+    href: "/tools/reverse-pdf",
+    category: "PDF Tools",
+    summary: "Flip the page sequence of any PDF document in one click.",
+    accent: "blue",
+  },
+  {
+    title: "Extract PDF Pages",
+    shortTitle: "Extract Pages",
+    href: "/tools/extract-pdf-pages",
+    category: "PDF Tools",
+    summary: "Save selected pages or page ranges as a brand-new PDF.",
+    accent: "blue",
+  },
+  {
+    title: "Remove PDF Pages",
+    shortTitle: "Remove Pages",
+    href: "/tools/remove-pdf-pages",
+    category: "PDF Tools",
+    summary: "Delete unwanted or blank pages from a PDF without uploading.",
+    accent: "blue",
+  },
+  {
+    title: "Add Page Numbers to PDF",
+    shortTitle: "Add Page Numbers",
+    href: "/tools/add-page-numbers",
+    category: "PDF Tools",
+    summary: "Stamp clean page numbers onto assignments and reports locally.",
+    accent: "blue",
+  },
+  {
+    title: "Image to PDF Converter",
+    shortTitle: "Image to PDF",
+    href: "/tools/image-to-pdf",
+    category: "PDF Tools",
+    summary: "Combine JPG and PNG scans into a single clean PDF file.",
+    accent: "blue",
+  },
+  {
+    title: "Text to PDF Generator",
+    shortTitle: "Text to PDF",
+    href: "/tools/text-to-pdf",
+    category: "PDF Tools",
+    summary: "Turn plain notes or text snippets into a formatted PDF document.",
+    accent: "blue",
+  },
+  {
+    title: "Image Compressor",
     shortTitle: "Image Compressor",
-    category: "Image Tools",
-    summary: "Compress photos and scans locally while checking dimensions and output size.",
     href: "/tools/image-compressor",
-    featured: true,
+    category: "Image Tools",
+    summary: "Shrink photos to 20, 50 or 100 KB for forms and uploads.",
+    accent: "emerald",
   },
   {
-    slug: "attendance-calculator",
-    title: "75% Attendance Calculator",
+    title: "Image Resizer & Format Converter",
+    shortTitle: "Image Resizer",
+    href: "/tools/image-resizer-converter",
+    category: "Image Tools",
+    summary: "Resize images by pixel dimensions and convert between JPG, PNG & WebP.",
+    accent: "emerald",
+  },
+  {
+    title: "Attendance Calculator",
     shortTitle: "Attendance Calc",
-    category: "Student Tools",
-    summary: "Calculate attendance percentage and see how many classes you can attend or skip.",
     href: "/tools/attendance-calculator",
-    featured: true,
+    category: "Student Tools",
+    summary: "See how many classes you can skip and stay above 75%.",
+    accent: "amber",
   },
   {
-    slug: "cgpa-calculator",
-    title: "CGPA & SGPA Calculator",
+    title: "CGPA and SGPA Calculator",
     shortTitle: "CGPA Calculator",
-    category: "Student Tools",
-    summary: "Compute semester SGPA and cumulative CGPA from subject credits and grade points.",
     href: "/tools/cgpa-calculator",
-    featured: true,
-  },
-  {
-    slug: "percentage-calculator",
-    title: "Marks & Percentage Calculator",
-    shortTitle: "Percentage Calc",
     category: "Student Tools",
-    summary: "Calculate exam percentage, marks from percentage, or percentage change for forms.",
+    summary: "Work out semester and cumulative grades from credits.",
+    accent: "amber",
+  },
+  {
+    title: "Percentage Calculator",
+    shortTitle: "Percentage Calc",
     href: "/tools/percentage-calculator",
-    featured: true,
+    category: "Student Tools",
+    summary: "Marks to percentage, percentage to marks, or percentage change.",
+    accent: "amber",
   },
   {
-    slug: "csv-json-converter",
-    title: "CSV to JSON Converter & Formatter",
-    shortTitle: "CSV ↔ JSON",
-    category: "Developer Tools",
-    summary: "Convert CSV to formatted JSON or JSON arrays to CSV locally with instant copy.",
+    title: "Age Calculator",
+    shortTitle: "Age Calculator",
+    href: "/tools/age-calculator",
+    category: "Student Tools",
+    summary: "Calculate exact age in years, months, and days for exam eligibility.",
+    accent: "amber",
+  },
+  {
+    title: "CSV to JSON Converter",
+    shortTitle: "CSV to JSON",
     href: "/tools/csv-json-converter",
-    featured: true,
+    category: "Developer Tools",
+    summary: "Convert and format CSV and JSON data locally.",
+    accent: "indigo",
   },
   {
-    slug: "qr-code-generator",
+    title: "JSON Formatter & Validator",
+    shortTitle: "JSON Formatter",
+    href: "/tools/json-formatter",
+    category: "Developer Tools",
+    summary: "Beautify, minify, and validate JSON payloads offline.",
+    accent: "indigo",
+  },
+  {
     title: "QR Code Studio",
-    shortTitle: "QR Studio",
-    category: "Developer Tools",
-    summary: "Generate and download clean QR codes for links, text, and Wi-Fi details.",
+    shortTitle: "QR Code Studio",
     href: "/tools/qr-code-generator",
+    category: "Developer Tools",
+    summary: "Make QR codes for links, text and Wi-Fi, then download.",
+    accent: "indigo",
   },
   {
-    slug: "password-generator",
-    title: "Strong Password Generator",
+    title: "Password Generator",
     shortTitle: "Password Gen",
-    category: "Developer Tools",
-    summary: "Create strong random passwords locally using browser cryptographic randomness.",
     href: "/tools/password-generator",
+    category: "Developer Tools",
+    summary: "Strong random passwords from browser cryptography.",
+    accent: "indigo",
+  },
+  {
+    title: "Word & Character Counter",
+    shortTitle: "Word Counter",
+    href: "/tools/word-counter",
+    category: "Developer Tools",
+    summary: "Count words, characters, sentences, and reading time live.",
+    accent: "indigo",
   },
 ];
 
 export function getRelatedTools(currentHref: string, limit = 3): RelatedToolLink[] {
-  return TOOL_ITEMS.filter((item) => item.href !== currentHref)
-    .slice(0, limit)
-    .map((item) => ({
-      title: item.shortTitle,
-      href: item.href,
-      category: item.category,
-    }));
+  const current = TOOL_ITEMS.find((t) => t.href === currentHref);
+  const sameCategory = TOOL_ITEMS.filter(
+    (t) => t.href !== currentHref && current && t.category === current.category
+  );
+  const others = TOOL_ITEMS.filter(
+    (t) => t.href !== currentHref && (!current || t.category !== current.category)
+  );
+  return [...sameCategory, ...others].slice(0, limit).map((t) => ({
+    title: t.shortTitle,
+    href: t.href,
+    category: t.category,
+  }));
 }
