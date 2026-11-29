@@ -163,6 +163,14 @@ export const TOOL_ITEMS: ToolItem[] = [
     accent: "indigo",
   },
   {
+    title: "Text Case Converter & Diff Checker",
+    shortTitle: "Text Case & Diff",
+    href: "/tools/text-diff-case-converter",
+    category: "Developer Tools",
+    summary: "Convert text cases or compare two text blocks line-by-line locally.",
+    accent: "indigo",
+  },
+  {
     title: "QR Code Studio",
     shortTitle: "QR Code Studio",
     href: "/tools/qr-code-generator",
