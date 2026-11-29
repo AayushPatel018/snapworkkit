@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { buildPageMetadata } from "@/app/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Merge PDF Online Free - Combine Multiple PDF Files",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Merge PDF Online Free",
   description:
-    "Combine two or more PDF files into one PDF document online for free. Runs locally in your browser with no file uploads.",
-};
+    "Combine two or more PDF files into one document for free. Works in your browser with no upload and no sign-up.",
+  path: "/tools/merge-pdf",
+});
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default function MergePdfLayout({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }

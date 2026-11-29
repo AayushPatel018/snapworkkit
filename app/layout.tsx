@@ -1,5 +1,5 @@
 import React from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import MobileNav from "@/app/components/MobileNav";
@@ -12,9 +12,8 @@ export const metadata: Metadata = {
     template: `%s — ${BRAND_NAME}`,
   },
   description: BRAND_TAGLINE,
-  alternates: {
-    canonical: SITE_URL,
-  },
+  // NOTE: no root-level `alternates.canonical`. Every page sets its own canonical,
+  // otherwise all pages inherit the homepage URL as their canonical.
   openGraph: {
     type: "website",
     siteName: BRAND_NAME,
@@ -38,6 +37,21 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#2563eb",
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: BRAND_NAME,
+  url: SITE_URL,
+  description: BRAND_TAGLINE,
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -46,6 +60,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-dvh flex flex-col bg-slate-50 text-slate-900 antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
+
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-blue-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white"
@@ -92,7 +111,7 @@ export default function RootLayout({
         </div>
 
         <footer className="border-t border-slate-200 bg-white mt-12">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm text-slate-600">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm text-slate-600">
             <div className="space-y-1">
               <p className="font-extrabold text-slate-900">{BRAND_NAME}</p>
               <p>100% client-side browser utilities • Your files stay on your device.</p>
