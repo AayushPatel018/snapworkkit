@@ -1,54 +1,66 @@
+import React from "react";
 import Link from "next/link";
+import type { Metadata } from "next";
+import { BRAND_NAME, SITE_URL } from "@/app/lib/site";
+
+export const metadata: Metadata = {
+  title: "About",
+  description: `Learn about ${BRAND_NAME}, built by Aayush Patel to provide fast, privacy-first browser tools with zero server uploads.`,
+  alternates: {
+    canonical: `${SITE_URL}/about`,
+  },
+};
 
 export default function AboutPage() {
   return (
-    <main className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-      <div className="text-center mb-10">
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
-          Our Story
+    <main className="mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+      <header className="space-y-2">
+        <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+          About {BRAND_NAME}
+        </span>
+        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+          Fast, Privacy-First Browser Utilities Built for Everyone
         </h1>
-      </div>
+      </header>
 
-      <div className="space-y-6 text-slate-700 text-base sm:text-lg leading-relaxed">
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-5 text-sm sm:text-base text-slate-700 leading-relaxed">
         <p>
-          The <b className="text-slate-900">SnapWorkKit</b> team is here to make everyday document
-          tasks, calculations, and AI prompt drafting effortless. From firsthand experience, we know
-          that dealing with PDFs, resizing photos for forms, or formatting JSON can waste valuable
-          time.
+          {BRAND_NAME} is an independent web utility platform built and maintained by{" "}
+          <strong className="text-slate-900">Aayush Patel</strong>, a software developer and
+          Master of Computer Applications (MCA) student based in Gujarat, India.
         </p>
 
         <p>
-          Our goal is simple: offer <b className="text-slate-900">free, accessible</b>, and{" "}
-          <b className="text-slate-900">easy-to-use</b> tools without forcing sign-ups or
-          complicated menus. What started as a practical hub for students and builders is growing
-          into a clean all-in-one utility workspace.
+          Most online PDF and image utilities require uploading personal documents, IDs, or
+          invoices to remote servers. {BRAND_NAME} is engineered so tools run directly inside
+          your browser using modern Web APIs (such as <code>pdf-lib</code>, Canvas, and Web
+          Crypto)—meaning your files never leave your device.
         </p>
 
-        <p>
-          Because our file and text tools run directly inside your web browser, your documents and
-          images stay on your device—giving you speed and privacy at the same time.
-        </p>
+        <div className="space-y-2">
+          <h2 className="text-lg font-extrabold text-slate-900">What You Can Do Here</h2>
+          <ul className="list-disc pl-5 space-y-1.5">
+            <li>Merge, split, rotate, reorder, and number PDF documents locally.</li>
+            <li>Compress and prepare photos for online forms and web publishing.</li>
+            <li>Use practical student, financial, and developer utilities with zero sign-up.</li>
+          </ul>
+        </div>
 
-        <p>
-          We continuously refine existing utilities and add new tools so you can get your work done
-          quickly and move on with your day.
-        </p>
-
-        <div className="pt-4 flex flex-wrap gap-3">
+        <div className="pt-2 flex flex-wrap gap-3">
           <Link
             href="/"
-            className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold inline-flex items-center transition"
           >
             Explore All Tools
           </Link>
           <Link
             href="/contact"
-            className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-semibold px-5 py-2.5 rounded-xl transition"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold inline-flex items-center transition"
           >
-            Get in Touch
+            Contact Developer
           </Link>
         </div>
-      </div>
+      </section>
     </main>
   );
 }

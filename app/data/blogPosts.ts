@@ -1,117 +1,61 @@
 export interface BlogPost {
   slug: string;
   title: string;
+  excerpt: string;
   category: string;
   readTime: string;
-  summary: string;
+  updatedAt: string;
   toolHref: string;
-  toolLabel: string;
-  sections: {
-    heading: string;
-    paragraphs: string[];
-  }[];
+  content: string;
 }
 
 export const BLOG_POSTS: BlogPost[] = [
   {
-    slug: "compress-photo-20kb-50kb-exam-form",
-    title: "How to Compress Photo & Signature to 20KB or 50KB for Online Exam Forms",
-    category: "Image Guide",
+    slug: "how-to-merge-pdf-files-privately-in-browser",
+    title: "How to Merge PDF Files Privately in Your Browser",
+    excerpt:
+      "Combine multiple PDF documents into a single file locally without uploading sensitive files to external servers.",
+    category: "PDF Tools",
     readTime: "4 min read",
-    summary:
-      "Step-by-step guide to reducing photo and signature file size for college, entrance, and recruitment portals without losing clarity.",
-    toolHref: "/tools/image-compressor",
-    toolLabel: "Open Exam Image Compressor",
-    sections: [
-      {
-        heading: "Why Exam Portals Reject Large Photo Files",
-        paragraphs: [
-          "Most online application and admission portals enforce strict size limits such as 20KB, 50KB, or 100KB for passport photos and signatures. Modern smartphone cameras produce multi-megabyte images that fail upload validation immediately.",
-          "Instead of cropping out important details blindly, adjusting image dimensions and JPEG compression quality helps hit target file sizes while keeping facial features and signatures legible.",
-        ],
-      },
-      {
-        heading: "Best Practices Before Uploading Your Photo",
-        paragraphs: [
-          "Use good lighting with a plain background and keep your head and shoulders centered. Make sure your signature is written with dark ink on plain white paper.",
-          "Always preview the compressed image and verify both file size and visual clarity before submitting your final application form.",
-        ],
-      },
-    ],
-  },
-  {
-    slug: "merge-and-split-pdf-safely",
-    title: "How to Merge, Split, Number, and Rotate PDFs Directly in Your Browser",
-    category: "PDF Guide",
-    readTime: "4 min read",
-    summary:
-      "Learn how to combine multiple mark sheets or documents, extract specific page ranges, and add page numbers cleanly.",
+    updatedAt: "2026-11-20",
     toolHref: "/tools/merge-pdf",
-    toolLabel: "Open Merge PDF Tool",
-    sections: [
-      {
-        heading: "Organizing Documents for Applications & Submissions",
-        paragraphs: [
-          "Students and job applicants frequently need to combine certificates, ID proofs, and assignments into one PDF file, or extract only a few pages from a large document.",
-          "Browser-based PDF utilities let you merge multiple PDFs in order, extract page ranges like 1, 3-5, remove unwanted pages, or add page numbers in seconds.",
-        ],
-      },
-      {
-        heading: "Checking Page Order Before Sharing",
-        paragraphs: [
-          "Scanned documents sometimes end up rotated sideways or in reverse page order. Fixing rotation and page sequence before sending ensures reviewers can read every page effortlessly.",
-        ],
-      },
-    ],
+    content:
+      "Merging reports, assignments, receipts, or application documents into one PDF is a daily task for students, freelancers, and office teams.\n\nBecause SnapWorkKit runs PDF processing in your browser with pdf-lib, your selected PDFs stay on your device rather than being uploaded to a third-party server.\n\nArrange your files in the order you want, run the merge tool, and download the combined PDF immediately.",
   },
   {
-    slug: "calculate-75-percent-attendance-and-cgpa",
-    title: "How to Track 75% College Attendance & Convert CGPA to Percentage",
-    category: "Student Guide",
-    readTime: "5 min read",
-    summary:
-      "Plan classes safely around the 75% attendance rule and convert semester CGPA into percentage quickly.",
-    toolHref: "/tools/attendance-calculator",
-    toolLabel: "Open 75% Attendance Calculator",
-    sections: [
-      {
-        heading: "Planning Around the 75% Attendance Threshold",
-        paragraphs: [
-          "Tracking attended versus total conducted classes early in the semester prevents last-minute attendance shortages before exams.",
-          "Knowing how many consecutive classes you must attend to reach 75%—or how many you can safely miss while staying above 75%—helps you plan leaves responsibly.",
-        ],
-      },
-      {
-        heading: "Understanding CGPA to Percentage Conversion",
-        paragraphs: [
-          "Different universities and grading scales use specific conversion multipliers or formulas. Always check your institution's official circular alongside quick estimates when filling forms.",
-        ],
-      },
-    ],
-  },
-  {
-    slug: "generate-effective-ai-prompts-for-study-and-code",
-    title: "How to Write Clear AI Prompts for Coding, Concept Revision & Study",
-    category: "AI & Dev Guide",
+    slug: "compress-images-for-forms-and-web-without-losing-clarity",
+    title: "How to Compress Images Cleanly Without Losing Readability",
+    excerpt:
+      "Reduce image file size for uploads, web pages, and sharing while keeping text and details clear.",
+    category: "Image Tools",
     readTime: "4 min read",
-    summary:
-      "Structure prompts with clear context, constraints, and desired output format to get accurate coding and study help.",
-    toolHref: "/prompts",
-    toolLabel: "Open AI Prompt Generator",
-    sections: [
-      {
-        heading: "Give Clear Context and Expected Output",
-        paragraphs: [
-          "Vague prompts often produce generic answers. Specifying your tech stack, goal, edge cases, and preferred explanation style leads to much more practical responses.",
-          "For study revision, asking for step-by-step breakdowns, examples, and quick self-check questions makes learning faster and easier to retain.",
-        ],
-      },
-      {
-        heading: "Review and Test Every Output",
-        paragraphs: [
-          "Treat AI-generated code and study notes as a starting draft. Always test code in your editor and cross-check formulas or definitions against course notes.",
-        ],
-      },
-    ],
+    updatedAt: "2026-11-20",
+    toolHref: "/tools/image-compressor",
+    content:
+      "Large photos and scans can slow down uploads or hit strict size limits on portals and forms.\n\nUse the Image Compressor to lower file size locally in your browser and inspect the output size before downloading.\n\nAlways verify that small text, IDs, or fine details remain legible—especially when compressing near a strict size cap.",
+  },
+  {
+    slug: "how-75-percent-attendance-and-cgpa-calculators-help-planning",
+    title: "How Attendance and CGPA Calculators Help Semester Planning",
+    excerpt:
+      "Track your current percentage, plan upcoming classes, and check semester grades in seconds.",
+    category: "Student Tools",
+    readTime: "3 min read",
+    updatedAt: "2026-11-20",
+    toolHref: "/tools/attendance-calculator",
+    content:
+      "Keeping track of attendance and semester grades manually across multiple subjects gets error-prone late in the term.\n\nWith the Attendance Calculator, you can check your current percentage, see how many classes you need to attend or can safely skip, and project upcoming lectures.\n\nPair it with the CGPA Calculator to review your academic standing across semesters.",
+  },
+  {
+    slug: "create-clean-qr-codes-and-strong-passwords-locally",
+    title: "Create QR Codes and Strong Passwords Directly in Your Browser",
+    excerpt:
+      "Generate QR codes and random passwords locally with zero account sign-up.",
+    category: "Utilities",
+    readTime: "3 min read",
+    updatedAt: "2026-11-20",
+    toolHref: "/tools/qr-code-generator",
+    content:
+      "Whether you are sharing a website URL, Wi-Fi details, or creating a new account password, fast browser tools save time.\n\nUse the QR Code Generator to customize colors and download a PNG, or use the Password Generator to create strong credentials locally.",
   },
 ];

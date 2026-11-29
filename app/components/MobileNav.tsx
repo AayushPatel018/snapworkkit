@@ -1,70 +1,75 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { BRAND_NAME, PRIMARY_NAV_LINKS } from "@/app/lib/site";
 
-export interface NavItem {
-  label: string;
-  href: string;
-}
+export default function MobileNav() {
+  const [open, setOpen] = useState<boolean>(false);
+  const pathname = usePathname();
 
-export default function MobileNav({ items }: { items: NavItem[] }) {
-  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   return (
-    <div className="flex lg:hidden items-center gap-1.5 shrink-0">
-      <Link
-        href="/contact"
-        className="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition whitespace-nowrap shadow-2xs"
-      >
-        Contact
-      </Link>
-
+    <div className="md:hidden">
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
-        className="w-9 h-9 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-700 hover:bg-slate-50 transition cursor-pointer shrink-0"
+        aria-controls="mobile-nav-drawer"
+        aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+        onClick={() => setOpen((prev) => !prev)}
+        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-900 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
       >
         {open ? "✕" : "☰"}
       </button>
 
       {open && (
-        <>
-          <div
-            className="fixed inset-0 z-40 bg-slate-900/25"
-            onClick={() => setOpen(false)}
-          />
-          <div className="fixed top-14 right-3 z-50 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200 bg-white shadow-xl p-3 space-y-1">
-            {items.map((item) => (
+        <div
+          id="mobile-nav-drawer"
+          className="fixed inset-x-0 top-16 z-40 border-b border-slate-200 bg-white px-4 py-4 shadow-lg"
+        >
+          <div className="mx-auto max-w-6xl space-y-2">
+            <p className="px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              {BRAND_NAME} Navigation
+            </p>
+            <nav aria-label="Mobile Navigation" className="grid grid-cols-1 gap-1.5">
               <Link
-                key={item.href}
-                href={item.href}
+                href="/#all-tools"
                 onClick={() => setOpen(false)}
-                className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition"
+                className="min-h-[44px] rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 hover:bg-blue-50 hover:text-blue-700 flex items-center"
               >
-                {item.label}
+                Browse All Tools
               </Link>
-            ))}
-
-            <div className="pt-2 mt-1 border-t border-slate-100 flex items-center justify-between px-3.5 py-1.5 text-xs font-semibold text-slate-500">
-              <Link href="/about" onClick={() => setOpen(false)} className="hover:text-blue-600">
-                About
-              </Link>
-              <Link href="/press" onClick={() => setOpen(false)} className="hover:text-blue-600">
-                Press
-              </Link>
-              <Link
-                href="/privacy-policy"
-                onClick={() => setOpen(false)}
-                className="hover:text-blue-600"
-              >
-                Privacy
-              </Link>
-            </div>
+              {PRIMARY_NAV_LINKS.map((link) => {
+                const isActive = pathname === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className={`min-h-[44px] rounded-xl px-3.5 py-2.5 text-sm font-bold flex items-center transition ${
+                      isActive
+                        ? "bg-blue-50 text-blue-700"
+                        : "text-slate-800 hover:bg-slate-100"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

@@ -1,95 +1,79 @@
 "use client";
-import { useEffect, useState } from "react";
-import ToolShell from "@/app/components/ToolShell";
 
-interface AgeResult {
+import React, { useMemo, useState } from "react";
+import ToolShell from "@/app/components/ToolShell";
+import { getRelatedTools } from "@/app/lib/toolRegistry";
+
+export interface AgeResult {
   years: number;
   months: number;
   days: number;
-  totalDays: number;
+}
+
+function calculateAgeFromDate(birthDateStr: string): AgeResult | null {
+  if (!birthDateStr) return null;
+  const dob = new Date(birthDateStr);
+  if (Number.isNaN(dob.getTime())) return null;
+
+  const now = new Date();
+  if (dob > now) return null;
+
+  let years = now.getFullYear() - dob.getFullYear();
+  let months = now.getMonth() - dob.getMonth();
+  let days = now.getDate() - dob.getDate();
+
+  if (days < 0) {
+    const prevMonthLastDay = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    days += prevMonthLastDay;
+    months -= 1;
+  }
+
+  if (months < 0) {
+    months += 12;
+    years -= 1;
+  }
+
+  return {
+    years: Math.max(0, years),
+    months: Math.max(0, months),
+    days: Math.max(0, days),
+  };
 }
 
 export default function AgeCalculatorPage() {
-  const [birthDate, setBirthDate] = useState<string>("2004-01-01");
-  const [age, setAge] = useState<AgeResult | null>(null);
+  const [birthDate, setBirthDate] = useState<string>("");
 
-  useEffect(() => {
-    if (!birthDate) {
-      setAge(null);
-      return;
-    }
-
-    const dob = new Date(birthDate + "T00:00:00");
-    const today = new Date();
-
-    if (isNaN(dob.getTime()) || dob > today) {
-      setAge(null);
-      return;
-    }
-
-    let years = today.getFullYear() - dob.getFullYear();
-    let months = today.getMonth() - dob.getMonth();
-    let days = today.getDate() - dob.getDate();
-
-    if (days < 0) {
-      const prevMonthLastDay = new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        0
-      ).getDate();
-      days += prevMonthLastDay;
-      months -= 1;
-    }
-
-    if (months < 0) {
-      months += 12;
-      years -= 1;
-    }
-
-    const totalDays = Math.floor(
-      (today.getTime() - dob.getTime()) / (1000 * 60 * 60 * 24)
-    );
-
-    setAge({ years, months, days, totalDays });
-  }, [birthDate]);
+  const age = useMemo(() => calculateAgeFromDate(birthDate), [birthDate]);
 
   return (
     <ToolShell
       title="Age Calculator"
-      subtitle="Find your exact age in years, months, and days for application forms and eligibility checks."
-      accent="blue"
-      guideTitle="How Exact Age is Calculated?"
-      guideText="Age is computed accurately between your selected birth date and today's calendar date, accounting for month lengths and leap years."
+      description="Calculate your exact age in years, months, and days from your date of birth."
+      category="Student Tools"
+      breadcrumbs={[
+        { label: "Home", href: "/" },
+        { label: "Student Tools" },
+        { label: "Age Calculator" },
+      ]}
+      relatedTools={getRelatedTools("/tools/age-calculator", 3)}
     >
-      <div className="space-y-5">
-        <div>
-          <label className="block text-sm font-semibold text-slate-800 mb-2">
-            Select Date of Birth:
+      <div className="space-y-4">
+        <div className="space-y-1.5">
+          <label htmlFor="dob-input" className="block text-sm font-bold text-slate-800">
+            Date of Birth
           </label>
           <input
+            id="dob-input"
             type="date"
             value={birthDate}
             onChange={(e) => setBirthDate(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+            className="min-h-[44px] w-full sm:w-64 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
           />
         </div>
 
-        {age ? (
-          <div className="p-6 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50/70 border border-blue-200/80 text-center">
-            <p className="text-xs font-semibold uppercase tracking-wider text-blue-700 mb-1">
-              Exact Age
-            </p>
-            <p className="text-2xl sm:text-3xl font-extrabold text-blue-700">
-              {age.years} Years, {age.months} Months, {age.days} Days
-            </p>
-            <p className="text-xs sm:text-sm text-slate-600 mt-2.5">
-              Total days lived:{" "}
-              <b className="text-slate-800">{age.totalDays.toLocaleString()}</b> days
-            </p>
-          </div>
-        ) : (
-          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-800">
-            Please select a valid birth date on or before today.
+        {age && (
+          <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-sm font-bold text-slate-900">
+            {age.years} Years, {age.months} Months, {age.days} Days
           </div>
         )}
       </div>

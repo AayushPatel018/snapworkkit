@@ -1,167 +1,219 @@
 "use client";
-import { useState } from "react";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { BRAND_NAME } from "@/app/lib/site";
+
+const WEB3FORMS_ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim() ?? "";
+
+interface Web3FormsResponse {
+  success?: boolean;
+  message?: string;
+}
 
 export default function ContactPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("Tool Suggestion");
+  const [topic, setTopic] = useState("Bug Report");
   const [message, setMessage] = useState("");
-  const [sending, setSending] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [errorText, setErrorText] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim()) return;
-    setSending(true);
-    setErrorMsg(null);
+    setErrorText("");
+    setStatus("idle");
 
-    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "";
-
-    if (!accessKey) {
-      setSending(false);
-      setSubmitted(true);
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      setStatus("error");
+      setErrorText("Please enter your name, email address, and message.");
       return;
     }
 
+    if (!WEB3FORMS_ACCESS_KEY) {
+      setStatus("error");
+      setErrorText(
+        "Contact delivery is not configured yet (NEXT_PUBLIC_WEB3FORMS_KEY is missing). Your message was not sent."
+      );
+      return;
+    }
+
+    setSubmitting(true);
+
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
+      const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
         body: JSON.stringify({
-          access_key: accessKey,
-          name,
-          email,
-          subject: `[SnapWorkKit] ${subject}`,
-          message,
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `[${BRAND_NAME}] ${topic} from ${name.trim()}`,
+          from_name: name.trim(),
+          email: email.trim(),
+          topic,
+          message: message.trim(),
         }),
       });
-      const data = await res.json();
-      if (data.success) {
-        setSubmitted(true);
-      } else {
-        setErrorMsg("Could not send message right now. Please try again.");
+
+      const data = (await response.json()) as Web3FormsResponse;
+
+      if (!response.ok || !data.success) {
+        setStatus("error");
+        setErrorText(
+          data.message || "Could not deliver your message right now. Please try again later."
+        );
+        return;
       }
+
+      setStatus("success");
+      setName("");
+      setEmail("");
+      setTopic("Bug Report");
+      setMessage("");
     } catch {
-      setErrorMsg("Network error while sending message.");
+      setStatus("error");
+      setErrorText("Network error while sending your message. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
-    setSending(false);
   };
 
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <div className="lg:col-span-5 pt-2">
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4">
-            Contact
-          </h1>
-          <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-            Contact us to report a bug, suggest a new tool, ask a question about SnapWorkKit, or
-            share feedback.
-          </p>
-        </div>
+    <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+      <div className="space-y-2">
+        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+          Support &amp; Feedback
+        </span>
+        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+          Contact {BRAND_NAME}
+        </h1>
+        <p className="text-sm sm:text-base text-slate-600">
+          Report a bug, request a browser tool, or share feedback with {BRAND_NAME}.
+        </p>
+      </div>
 
-        <div className="lg:col-span-7">
-          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-sm p-6 sm:p-8">
-            {submitted ? (
-              <div className="py-6 text-center space-y-3">
-                <p className="text-lg font-bold text-slate-900">Thank you for reaching out!</p>
-                <p className="text-sm text-slate-600">
-                  Your message regarding <b className="text-slate-800">{subject}</b> has been
-                  received.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubmitted(false);
-                    setMessage("");
-                  }}
-                  className="mt-2 inline-block bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition cursor-pointer"
-                >
-                  Send Another Message
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
-                {errorMsg && (
-                  <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
-                    {errorMsg}
-                  </div>
-                )}
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-2xs space-y-5"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label
+              htmlFor="contact-name"
+              className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
+            >
+              Your Name
+            </label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your name"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      Your name*
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Your name"
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      Your email*
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Your email"
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    General Subject*
-                  </label>
-                  <select
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
-                  >
-                    <option value="Tool Suggestion">Tool Suggestion</option>
-                    <option value="Report a Bug">Report a Bug</option>
-                    <option value="General Inquiry">General Inquiry</option>
-                    <option value="Partnership / Feedback">Partnership / Feedback</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Message
-                  </label>
-                  <textarea
-                    rows={4}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Write your message or tool idea..."
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
-                  />
-                </div>
-
-                <div className="flex justify-end">
-                  <button
-                    type="submit"
-                    disabled={sending}
-                    className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-6 py-2.5 rounded-lg transition disabled:opacity-50 cursor-pointer"
-                  >
-                    {sending ? "Sending..." : "Submit"}
-                  </button>
-                </div>
-              </form>
-            )}
+          <div>
+            <label
+              htmlFor="contact-email"
+              className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
+            >
+              Email Address
+            </label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
           </div>
         </div>
-      </div>
+
+        <div>
+          <label
+            htmlFor="contact-topic"
+            className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
+          >
+            Topic
+          </label>
+          <select
+            id="contact-topic"
+            name="topic"
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="Bug Report">Bug Report</option>
+            <option value="Feature Request">Feature Request</option>
+            <option value="General Inquiry">General Inquiry</option>
+            <option value="Privacy & Legal">Privacy &amp; Legal</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="contact-message"
+            className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
+          >
+            Message
+          </label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows={5}
+            required
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Write your message..."
+            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        {status === "error" && (
+          <div
+            role="alert"
+            className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 font-medium"
+          >
+            {errorText}
+          </div>
+        )}
+
+        {status === "success" && (
+          <div
+            role="status"
+            className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 font-medium"
+          >
+            Message delivered. Thank you for contacting {BRAND_NAME}.
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button
+            type="submit"
+            disabled={submitting}
+            className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-sm font-bold transition cursor-pointer"
+          >
+            {submitting ? "Sending..." : "Send Message"}
+          </button>
+
+          <Link
+            href="/privacy-policy"
+            className="text-xs font-semibold text-slate-500 hover:text-blue-600 transition"
+          >
+            Privacy Policy →
+          </Link>
+        </div>
+      </form>
     </main>
   );
 }
