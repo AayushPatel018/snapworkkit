@@ -1,141 +1,98 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useRef, useState } from "react";
 import imageCompression from "browser-image-compression";
 import ToolShell from "@/app/components/ToolShell";
-import Dropzone from "@/app/components/Dropzone";
-import { ActionButton, AlertBox, ToastNotice } from "@/app/components/ui";
+import { ActionButton, AlertBox, SurfaceCard } from "@/app/components/ui";
 import { getRelatedTools } from "@/app/lib/toolRegistry";
 
-type TargetPresetId = "20kb" | "50kb" | "100kb" | "250kb" | "custom";
+type SizePreset = "0.02" | "0.05" | "0.1" | "0.25" | "0.5" | "1";
 
-interface PresetOption {
-  id: TargetPresetId;
-  label: string;
-  targetKb?: number;
-}
-
-const TARGET_PRESETS: PresetOption[] = [
-  { id: "20kb", label: "20 KB (Small Signature / Thumb)", targetKb: 20 },
-  { id: "50kb", label: "50 KB (Passport Photo)", targetKb: 50 },
-  { id: "100kb", label: "100 KB (Form Upload)", targetKb: 100 },
-  { id: "250kb", label: "250 KB (Document / Web)", targetKb: 250 },
-  { id: "custom", label: "Custom Target (KB)" },
+const SIZE_PRESETS: Array<{ value: SizePreset; label: string }> = [
+  { value: "0.02", label: "20 KB (Signature)" },
+  { value: "0.05", label: "50 KB (Passport Photo)" },
+  { value: "0.1", label: "100 KB (Document Photo)" },
+  { value: "0.25", label: "250 KB (Web Upload)" },
+  { value: "0.5", label: "500 KB (High Quality)" },
+  { value: "1", label: "1 MB (Light Compression)" },
 ];
 
-function formatKb(bytes: number): string {
-  return `${(bytes / 1024).toFixed(1)} KB`;
-}
-
 export default function ImageCompressorPage() {
-  const [files, setFiles] = useState<File[]>([]);
-  const [preset, setPreset] = useState<TargetPresetId>("50kb");
-  const [customKb, setCustomKb] = useState<string>("50");
-  const [maxWidthOrHeight, setMaxWidthOrHeight] = useState<number>(1280);
-  const [compressedFile, setCompressedFile] = useState<File | null>(null);
-  const [isCompressing, setIsCompressing] = useState<boolean>(false);
-  const [progress, setProgress] = useState<number | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [warningMsg, setWarningMsg] = useState<string | null>(null);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [targetSizeMb, setTargetSizeMb] = useState<SizePreset>("0.05");
+  const [maxDimension, setMaxDimension] = useState<number>(1280);
+  const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [resultInfo, setResultInfo] = useState<{
+    originalKb: string;
+    compressedKb: string;
+    savedPercent: number;
+    downloadUrl: string;
+    fileName: string;
+  } | null>(null);
 
-  const activeSourceFile = files[0] ?? null;
+  const handleFilesSelected = (files: FileList | null) => {
+    setErrorMessage(null);
+    setResultInfo(null);
+    const file = files?.[0];
+    if (!file) return;
 
-  const targetKbValue = useMemo<number | null>(() => {
-    if (preset === "custom") {
-      const parsed = Number(customKb);
-      if (!Number.isFinite(parsed) || parsed <= 0) return null;
-      return parsed;
-    }
-    const found = TARGET_PRESETS.find((item) => item.id === preset);
-    return found?.targetKb ?? null;
-  }, [preset, customKb]);
-
-  const previewUrl = useMemo<string | null>(() => {
-    const fileForPreview = compressedFile ?? activeSourceFile;
-    if (!fileForPreview) return null;
-    return URL.createObjectURL(fileForPreview);
-  }, [compressedFile, activeSourceFile]);
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
-    };
-  }, [previewUrl]);
-
-  const handleCompress = async () => {
-    setErrorMsg(null);
-    setWarningMsg(null);
-
-    if (!activeSourceFile) {
-      setErrorMsg("Please select an image file first.");
+    if (!file.type.startsWith("image/")) {
+      setErrorMessage("Please select a valid image file (JPG, PNG, or WebP).");
       return;
     }
 
-    if (targetKbValue === null) {
-      setErrorMsg("Enter a valid target size in KB (greater than 0).");
-      return;
-    }
-
-    setIsCompressing(true);
-    setProgress(15);
-
-    try {
-      const maxSizeMb = Math.max(0.005, targetKbValue / 1024);
-      const output = await imageCompression(activeSourceFile, {
-        maxSizeMB: maxSizeMb,
-        maxWidthOrHeight,
-        useWebWorker: true,
-        onProgress: (p: number) => {
-          setProgress(Math.min(95, Math.max(20, p)));
-        },
-      });
-
-      setCompressedFile(output);
-      setProgress(100);
-
-      const targetBytes = targetKbValue * 1024;
-      if (output.size > targetBytes) {
-        setWarningMsg(
-          `Target size (${targetKbValue} KB) was not reached (${formatKb(output.size)} produced). Browser image compression is best-effort; try a smaller dimension limit or higher target KB.`
-        );
-      } else {
-        setToastMsg(`Compressed to ${formatKb(output.size)} locally in your browser.`);
-      }
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : "Could not compress this image. Try a different JPG, PNG, or WebP file."
-      );
-    } finally {
-      setIsCompressing(false);
-    }
+    setSelectedFile(file);
   };
 
-  const handleDownload = () => {
-    if (!compressedFile || !activeSourceFile) return;
-    const url = URL.createObjectURL(compressedFile);
-    const dotIndex = activeSourceFile.name.lastIndexOf(".");
-    const baseName =
-      dotIndex > 0 ? activeSourceFile.name.slice(0, dotIndex) : activeSourceFile.name;
-    const ext = compressedFile.type === "image/png" ? "png" : "jpg";
+  const handleCompress = async () => {
+    if (!selectedFile) {
+      setErrorMessage("Please choose an image first.");
+      return;
+    }
 
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `${baseName}-compressed.${ext}`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    setErrorMessage(null);
+    setIsProcessing(true);
+
+    try {
+      const options = {
+        maxSizeMB: Number(targetSizeMb),
+        maxWidthOrHeight: maxDimension,
+        useWebWorker: true,
+        fileType: "image/jpeg",
+      };
+
+      const compressedBlob = await imageCompression(selectedFile, options);
+      const originalKbNum = selectedFile.size / 1024;
+      const compressedKbNum = compressedBlob.size / 1024;
+      const savedPercent = Math.max(
+        0,
+        Math.round(((originalKbNum - compressedKbNum) / originalKbNum) * 100)
+      );
+
+      const url = URL.createObjectURL(compressedBlob);
+      const baseName = selectedFile.name.replace(/\.[^/.]+$/, "");
+
+      setResultInfo({
+        originalKb: `${originalKbNum.toFixed(1)} KB`,
+        compressedKb: `${compressedKbNum.toFixed(1)} KB`,
+        savedPercent,
+        downloadUrl: url,
+        fileName: `${baseName}-compressed.jpg`,
+      });
+    } catch {
+      setErrorMessage("Unable to compress this image. Please try another JPG, PNG, or WebP file.");
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   return (
     <ToolShell
-      title="Exam Form Image Compressor"
-      description="Compress JPG, PNG, and WebP photos or scans locally in your browser for application forms and uploads."
+      title="Image Compressor"
+      description="Compress JPG, PNG, and WebP photos or scans locally in your browser to 20 KB, 50 KB, or 100 KB for forms and web uploads."
       category="Image Tools"
       breadcrumbs={[
         { label: "Home", href: "/" },
@@ -144,14 +101,15 @@ export default function ImageCompressorPage() {
       ]}
       relatedTools={getRelatedTools("/tools/image-compressor", 3)}
       guideSection={
-        <div className="space-y-2">
+        <div className="space-y-3">
           <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
-            How to Compress Images for Forms &amp; Uploads
+            How to Compress an Image to 20 KB, 50 KB, or 100 KB
           </h2>
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Pick a target size preset or custom KB limit, choose your maximum pixel dimension,
-            and compress your image locally without uploading files to any server.
-          </p>
+          <ol className="list-decimal pl-5 space-y-1.5 text-sm sm:text-base text-slate-600 leading-relaxed">
+            <li>Select or drag your JPG, PNG, or WebP photo into the upload box.</li>
+            <li>Choose your target file size preset (such as 50 KB for photos or 20 KB for signatures).</li>
+            <li>Click Compress Image and download the optimized file directly to your device.</li>
+          </ol>
         </div>
       }
       faqSection={
@@ -160,134 +118,141 @@ export default function ImageCompressorPage() {
             Frequently Asked Questions
           </h2>
           <div className="space-y-2 text-sm text-slate-600">
-            <p className="font-bold text-slate-800">
-              Why can a compressed image sometimes stay slightly above the target KB?
-            </p>
+            <p className="font-bold text-slate-800">Are my photos uploaded to a server?</p>
             <p>
-              Client-side compression is best-effort to protect readability. Lowering max
-              dimensions or adjusting the target KB helps reach smaller sizes.
+              No. All image compression runs locally inside your browser using client-side
+              workers. Your personal photos and documents never leave your device.
             </p>
           </div>
         </div>
       }
     >
-      <div className="space-y-6">
-        <Dropzone
-          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-          multiple={false}
-          files={files}
-          onFilesChange={(next) => {
-            setFiles(next);
-            setCompressedFile(null);
-            setErrorMsg(null);
-            setWarningMsg(null);
-            setProgress(null);
+      <div className="space-y-5">
+        {/* Self-contained accessible Dropzone */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => inputRef.current?.click()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              inputRef.current?.click();
+            }
           }}
-          label="Drop an image here or select from your device"
-          helperText="Supports JPG, PNG, and WebP • 100% local browser processing"
-          progressPercent={progress}
-          progressLabel="Compressing image locally..."
-        />
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            handleFilesSelected(e.dataTransfer.files);
+          }}
+          className={`rounded-2xl border-2 border-dashed px-5 py-8 text-center transition cursor-pointer flex flex-col items-center justify-center gap-2 ${
+            isDragging
+              ? "border-blue-600 bg-blue-50/70"
+              : "border-slate-300 bg-slate-50/70 hover:border-blue-400 hover:bg-blue-50/30"
+          }`}
+        >
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => {
+              handleFilesSelected(e.target.files);
+              e.target.value = "";
+            }}
+            className="sr-only"
+          />
+          <span
+            aria-hidden="true"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white text-lg font-bold"
+          >
+            +
+          </span>
+          <p className="text-sm sm:text-base font-extrabold text-slate-900">
+            {selectedFile
+              ? `Selected: ${selectedFile.name} (${(selectedFile.size / 1024).toFixed(1)} KB)`
+              : "Drop an image here or select from your device"}
+          </p>
+          <p className="text-xs text-slate-500">
+            Supports JPG, PNG, and WebP • 100% local browser processing
+          </p>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label htmlFor="target-preset" className="block text-sm font-bold text-slate-800">
+            <label htmlFor="target-size" className="block text-xs font-bold text-slate-700">
               Target Size Preset
             </label>
             <select
-              id="target-preset"
-              value={preset}
-              onChange={(e) => setPreset(e.target.value as TargetPresetId)}
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-900"
+              id="target-size"
+              value={targetSizeMb}
+              onChange={(e) => setTargetSizeMb(e.target.value as SizePreset)}
+              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
             >
-              {TARGET_PRESETS.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
+              {SIZE_PRESETS.map((preset) => (
+                <option key={preset.value} value={preset.value}>
+                  {preset.label}
                 </option>
               ))}
             </select>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="max-dimension" className="block text-sm font-bold text-slate-800">
+            <label htmlFor="max-dimension" className="block text-xs font-bold text-slate-700">
               Max Width / Height (px)
             </label>
             <select
               id="max-dimension"
-              value={maxWidthOrHeight}
-              onChange={(e) => setMaxWidthOrHeight(Number(e.target.value))}
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-900"
+              value={maxDimension}
+              onChange={(e) => setMaxDimension(Number(e.target.value))}
+              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
             >
-              <option value={800}>800 px (Compact Form)</option>
+              <option value={600}>600 px (Small Form Photo)</option>
+              <option value={1024}>1024 px (Balanced)</option>
               <option value={1280}>1280 px (Standard)</option>
-              <option value={1920}>1920 px (High Detail)</option>
+              <option value={1920}>1920 px (Full HD)</option>
             </select>
           </div>
         </div>
 
-        {preset === "custom" && (
-          <div className="space-y-1.5">
-            <label htmlFor="custom-kb-input" className="block text-sm font-bold text-slate-800">
-              Custom Target Size (KB)
-            </label>
-            <input
-              id="custom-kb-input"
-              type="number"
-              min={5}
-              step="any"
-              value={customKb}
-              onChange={(e) => setCustomKb(e.target.value)}
-              className="min-h-[44px] w-full sm:w-60 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
-            />
-          </div>
-        )}
-
-        {errorMsg && <AlertBox tone="error" message={errorMsg} />}
-        {warningMsg && <AlertBox tone="warning" message={warningMsg} />}
+        {errorMessage && <AlertBox tone="error" message={errorMessage} />}
 
         <div className="flex flex-wrap items-center gap-3">
           <ActionButton
             type="button"
-            variant="primary"
-            disabled={!activeSourceFile || isCompressing}
-            onClick={handleCompress}
+            disabled={!selectedFile || isProcessing}
+            onClick={() => void handleCompress()}
           >
-            {isCompressing ? "Compressing..." : "Compress Image"}
+            {isProcessing ? "Compressing..." : "Compress Image"}
           </ActionButton>
-
-          {compressedFile && (
-            <ActionButton type="button" variant="secondary" onClick={handleDownload}>
-              Download Compressed ({formatKb(compressedFile.size)})
-            </ActionButton>
-          )}
         </div>
 
-        {activeSourceFile && (
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs sm:text-sm">
+        {resultInfo && (
+          <SurfaceCard className="p-5 bg-emerald-50/70 border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <p className="font-bold text-slate-900">
-                Original Size: {formatKb(activeSourceFile.size)}
+              <p className="text-xs font-bold uppercase tracking-wide text-emerald-800">
+                Compression Complete ({resultInfo.savedPercent}% smaller)
               </p>
-              {compressedFile && (
-                <p className="font-bold text-emerald-700">
-                  Compressed Size: {formatKb(compressedFile.size)}
-                </p>
-              )}
+              <p className="text-sm text-slate-800 font-semibold">
+                {resultInfo.originalKb} →{" "}
+                <span className="text-emerald-700 font-extrabold">
+                  {resultInfo.compressedKb}
+                </span>
+              </p>
             </div>
-
-            {previewUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={previewUrl}
-                alt="Image preview"
-                className="h-24 w-24 rounded-lg border border-slate-200 object-contain bg-white"
-              />
-            )}
-          </div>
+            <a
+              href={resultInfo.downloadUrl}
+              download={resultInfo.fileName}
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold inline-flex items-center justify-center transition"
+            >
+              Download Compressed Image
+            </a>
+          </SurfaceCard>
         )}
       </div>
-
-      <ToastNotice message={toastMsg} onDismiss={() => setToastMsg(null)} />
     </ToolShell>
   );
 }
