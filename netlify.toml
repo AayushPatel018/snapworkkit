@@ -2,17 +2,12 @@
   command = "npm run build"
   publish = ".next"
 
-[[redirects]]
-  from = "https://snapworkkit.netlify.app/*"
-  to = "https://snapworkkit.com/:splat"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "http://snapworkkit.netlify.app/*"
-  to = "https://snapworkkit.com/:splat"
-  status = 301
-  force = true
+# Domain kharidya pachhi niche ni 8 lines uncomment karvi:
+# [[redirects]]
+#   from = "https://snapworkkit.netlify.app/*"
+#   to = "https://snapworkkit.com/:splat"
+#   status = 301
+#   force = true
 
 [[headers]]
   for = "/*"
