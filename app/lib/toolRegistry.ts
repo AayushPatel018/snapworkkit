@@ -27,6 +27,22 @@ export const TOOL_ITEMS: ToolItem[] = [
     accent: "blue",
   },
   {
+    title: "Word to PDF Converter",
+    shortTitle: "Word to PDF",
+    href: "/tools/word-to-pdf",
+    category: "PDF Tools",
+    summary: "Convert .docx Word documents into clean, printable PDF files locally in your browser.",
+    accent: "blue",
+  },
+  {
+    title: "PDF Compressor",
+    shortTitle: "Compress PDF",
+    href: "/tools/pdf-compressor",
+    category: "PDF Tools",
+    summary: "Reduce PDF file size locally by stripping metadata and re-compressing embedded page images.",
+    accent: "blue",
+  },
+  {
     title: "Rotate PDF Pages",
     shortTitle: "Rotate PDF",
     href: "/tools/rotate-pdf",
@@ -115,6 +131,14 @@ export const TOOL_ITEMS: ToolItem[] = [
     accent: "amber",
   },
   {
+    title: "Markdown & Document Formatter",
+    shortTitle: "Markdown Editor",
+    href: "/tools/markdown-editor",
+    category: "Student Tools",
+    summary: "Write and format notes with live preview, then export to PDF, Word (.doc), or HTML.",
+    accent: "amber",
+  },
+  {
     title: "Percentage Calculator",
     shortTitle: "Percentage Calc",
     href: "/tools/percentage-calculator",
@@ -152,6 +176,14 @@ export const TOOL_ITEMS: ToolItem[] = [
     href: "/tools/json-formatter",
     category: "Developer Tools",
     summary: "Beautify, minify, and validate JSON payloads offline.",
+    accent: "indigo",
+  },
+  {
+    title: "HTML / CSS / JS Code Formatter",
+    shortTitle: "Code Formatter",
+    href: "/tools/code-formatter",
+    category: "Developer Tools",
+    summary: "Beautify or minify HTML, CSS, and JavaScript snippets locally with custom indentation.",
     accent: "indigo",
   },
   {
