@@ -5,7 +5,13 @@ import "./globals.css";
 import MobileNav from "@/app/components/MobileNav";
 import ConsentBanner from "@/app/components/ConsentBanner";
 import ServiceWorkerRegister from "@/app/components/ServiceWorkerRegister";
-import { BRAND_NAME, BRAND_TAGLINE, PRIMARY_NAV_LINKS, SITE_URL } from "@/app/lib/site";
+import {
+  BRAND_NAME,
+  BRAND_TAGLINE,
+  CONTACT_EMAIL,
+  PRIMARY_NAV_LINKS,
+  SITE_URL,
+} from "@/app/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -36,6 +42,31 @@ export const metadata: Metadata = {
     images: ["/opengraph-image"],
   },
 };
+
+const FOOTER_POPULAR_TOOLS = [
+  { label: "Merge PDF", href: "/tools/merge-pdf" },
+  { label: "Word to PDF", href: "/tools/word-to-pdf" },
+  { label: "PDF Compressor", href: "/tools/pdf-compressor" },
+  { label: "Image Compressor (20KB/50KB)", href: "/tools/image-compressor" },
+  { label: "Image Resizer", href: "/tools/image-resizer-converter" },
+];
+
+const FOOTER_STUDENT_DEV_TOOLS = [
+  { label: "75% Attendance Calculator", href: "/tools/attendance-calculator" },
+  { label: "CGPA & SGPA Calculator", href: "/tools/cgpa-calculator" },
+  { label: "Markdown Formatter", href: "/tools/markdown-editor" },
+  { label: "JSON Formatter", href: "/tools/json-formatter" },
+  { label: "HTML / CSS / JS Formatter", href: "/tools/code-formatter" },
+];
+
+const FOOTER_COMPANY_LINKS = [
+  { label: "All 27 Tools", href: "/#all-tools" },
+  { label: "Guides & Blog", href: "/blog" },
+  { label: "Prompt Library", href: "/prompts" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+  { label: "Press", href: "/press" },
+];
 
 export default function RootLayout({
   children,
@@ -86,31 +117,117 @@ export default function RootLayout({
           {children}
         </div>
 
-        <footer className="border-t border-blue-200/80 bg-[#e3f0ff] mt-14">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm text-slate-600">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-extrabold text-slate-900">{BRAND_NAME}</span>
-              <span className="text-slate-400">•</span>
-              <span>Free tools. Your files never leave your device.</span>
+        <footer className="border-t border-blue-200/90 bg-[#e3f0ff] mt-16">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-blue-200/80">
+              {/* Column 1: Brand & Privacy Promise */}
+              <div className="lg:col-span-4 space-y-3.5">
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-2.5 font-extrabold text-lg tracking-tight text-slate-900"
+                >
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white text-xs font-black tracking-tighter">
+                    sw
+                  </span>
+                  <span>{BRAND_NAME}</span>
+                </Link>
+
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-sm">
+                  Fast, free browser utilities for PDFs, exam-form photos, student calculators, and
+                  developer formatting. Every file stays on your device.
+                </p>
+
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-xs font-bold text-emerald-800">
+                  <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
+                  <span>100% On-Device • Zero Server Uploads</span>
+                </div>
+              </div>
+
+              {/* Column 2: PDF & Image Tools */}
+              <div className="lg:col-span-3 space-y-3">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                  PDF &amp; Image Tools
+                </h2>
+                <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
+                  {FOOTER_POPULAR_TOOLS.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className="hover:text-blue-700 hover:underline transition"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Column 3: Student & Dev Tools */}
+              <div className="lg:col-span-3 space-y-3">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                  Student &amp; Dev Tools
+                </h2>
+                <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
+                  {FOOTER_STUDENT_DEV_TOOLS.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className="hover:text-blue-700 hover:underline transition"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Column 4: Resources & Legal */}
+              <div className="lg:col-span-2 space-y-3">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                  Resources
+                </h2>
+                <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
+                  {FOOTER_COMPANY_LINKS.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className="hover:text-blue-700 hover:underline transition"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
-            <nav aria-label="Footer Navigation" className="flex flex-wrap items-center gap-5 font-semibold">
-              <Link href="/about" className="hover:text-blue-600 transition">
-                About
-              </Link>
-              <Link href="/blog" className="hover:text-blue-600 transition">
-                Blog
-              </Link>
-              <Link href="/privacy-policy" className="hover:text-blue-600 transition">
-                Privacy
-              </Link>
-              <Link href="/terms" className="hover:text-blue-600 transition">
-                Terms
-              </Link>
-              <Link href="/contact" className="hover:text-blue-600 transition">
-                Contact
-              </Link>
-            </nav>
+            {/* Bottom Legal & Contact Bar */}
+            <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600">
+              <div className="flex flex-wrap items-center gap-2">
+                <span>
+                  © 2026 {BRAND_NAME}. Built by Aayush Patel.
+                </span>
+                <span className="text-slate-400">•</span>
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="font-semibold text-blue-700 hover:underline"
+                >
+                  {CONTACT_EMAIL}
+                </a>
+              </div>
+
+              <nav aria-label="Legal Navigation" className="flex flex-wrap items-center gap-5 font-semibold">
+                <Link href="/privacy-policy" className="hover:text-blue-700 transition">
+                  Privacy Policy
+                </Link>
+                <Link href="/terms" className="hover:text-blue-700 transition">
+                  Terms of Use
+                </Link>
+                <Link href="/sitemap.xml" className="hover:text-blue-700 transition">
+                  Sitemap
+                </Link>
+              </nav>
+            </div>
           </div>
         </footer>
 
