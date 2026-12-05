@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getRelatedTools } from "@/app/lib/toolRegistry";
-import { ADSENSE_ENABLED, BRAND_NAME, SITE_URL } from "@/app/lib/site";
+import { BRAND_NAME, SITE_URL } from "@/app/lib/site";
 
 export interface RelatedToolLink {
   title: string;
@@ -105,7 +105,7 @@ export default function ToolShell({
   const resolvedRelatedTools =
     relatedTools && relatedTools.length > 0
       ? relatedTools
-      : getRelatedTools(pathname, 3);
+      : getRelatedTools(pathname, 4);
 
   const resolvedDescription = description || subtitle || "";
   const resolvedCategory = resolveCategoryLabel(category, accent, breadcrumbs);
@@ -133,27 +133,13 @@ export default function ToolShell({
   const resolvedGuide =
     guideSection ||
     (guideTitle && guideText ? (
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">{guideTitle}</h2>
         <p className="text-sm sm:text-base text-slate-600 leading-relaxed">{guideText}</p>
       </div>
     ) : null);
 
-  const effectiveFaqs: ToolFaqItem[] =
-    faqs && faqs.length > 0
-      ? faqs
-      : !faqSection
-      ? [
-          {
-            question: `Is ${title} free and private to use?`,
-            answer: `Yes. ${title} runs 100% locally inside your web browser. Your files and inputs are never uploaded to any external server, and no account sign-up is required.`,
-          },
-          {
-            question: `Does ${title} work on mobile phones?`,
-            answer: `Yes. All ${BRAND_NAME} tools are mobile-responsive and work in Chrome, Safari, Firefox, and Edge on Android, iOS, Windows, and macOS without installing an app.`,
-          },
-        ]
-      : [];
+  const customFaqs = faqs && faqs.length > 0 ? faqs : [];
 
   const appSchema = {
     "@context": "https://schema.org",
@@ -187,11 +173,11 @@ export default function ToolShell({
   };
 
   const faqSchema =
-    effectiveFaqs.length > 0
+    customFaqs.length > 0
       ? {
           "@context": "https://schema.org",
           "@type": "FAQPage",
-          mainEntity: effectiveFaqs.map((item) => ({
+          mainEntity: customFaqs.map((item) => ({
             "@type": "Question",
             name: item.question,
             acceptedAnswer: {
@@ -203,7 +189,7 @@ export default function ToolShell({
       : null;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+    <main className="mx-auto max-w-6xl px-4 sm:px-6 py-7 sm:py-10 space-y-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }}
@@ -219,7 +205,7 @@ export default function ToolShell({
         />
       )}
 
-      {/* Clickable Breadcrumb */}
+      {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="text-xs sm:text-sm text-slate-500">
         <ol className="flex flex-wrap items-center gap-1.5">
           {normalizedBreadcrumbs.map((crumb, index) => {
@@ -247,22 +233,16 @@ export default function ToolShell({
         </ol>
       </nav>
 
-      {/* Tool Header with Clickable Category Badge */}
-      <header className="space-y-3 max-w-3xl">
-        <div className="flex flex-wrap items-center gap-2">
-          {resolvedCategory && (
-            <Link
-              href={resolvedCategoryHref}
-              className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition"
-            >
-              {resolvedCategory}
-            </Link>
-          )}
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
-            <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
-            <span>100% Local Browser Processing • No File Uploads</span>
-          </span>
-        </div>
+      {/* Clean Tool Header */}
+      <header className="space-y-2.5 max-w-3xl">
+        {resolvedCategory && (
+          <Link
+            href={resolvedCategoryHref}
+            className="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700 hover:bg-blue-100 transition"
+          >
+            {resolvedCategory}
+          </Link>
+        )}
 
         <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
           {title}
@@ -274,9 +254,9 @@ export default function ToolShell({
         )}
       </header>
 
-      {/* Figma 2-Column Workspace Layout */}
+      {/* 2-Column Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left 8 Columns */}
+        {/* Main Tool Area */}
         <div className="lg:col-span-8 space-y-6">
           <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-2xs">
             {children}
@@ -293,14 +273,14 @@ export default function ToolShell({
               {faqSection}
             </section>
           ) : (
-            effectiveFaqs.length > 0 && (
+            customFaqs.length > 0 && (
               <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-4">
                 <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
-                  Frequently Asked Questions
+                  Common Questions
                 </h2>
-                <div className="space-y-3 text-sm text-slate-600">
-                  {effectiveFaqs.map((item) => (
-                    <div key={item.question} className="space-y-1">
+                <div className="divide-y divide-slate-100 text-sm text-slate-600">
+                  {customFaqs.map((item) => (
+                    <div key={item.question} className="py-3 first:pt-0 last:pb-0 space-y-1">
                       <h3 className="font-bold text-slate-900">{item.question}</h3>
                       <p className="leading-relaxed">{item.answer}</p>
                     </div>
@@ -311,21 +291,21 @@ export default function ToolShell({
           )}
         </div>
 
-        {/* Right 4 Columns */}
+        {/* Clean Right Sidebar */}
         <aside className="lg:col-span-4 space-y-5">
           {resolvedRelatedTools.length > 0 && (
             <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
-              <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-600">
-                Related tools
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                Related Tools
               </h2>
               <ul className="space-y-2">
                 {resolvedRelatedTools.map((tool) => (
                   <li key={tool.href}>
                     <Link
                       href={tool.href}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-3 hover:border-blue-300 hover:bg-blue-50/40 transition"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3 hover:border-blue-400 hover:bg-blue-50/60 transition"
                     >
-                      <span className="text-sm font-extrabold text-slate-900">{tool.title}</span>
+                      <span className="text-sm font-bold text-slate-900">{tool.title}</span>
                       <span className="text-xs font-bold text-blue-600" aria-hidden="true">
                         →
                       </span>
@@ -336,14 +316,15 @@ export default function ToolShell({
             </div>
           )}
 
-          {ADSENSE_ENABLED && (
-            <div
-              aria-label="Advertisement slot"
-              className="min-h-[250px] rounded-3xl border border-dashed border-slate-300 bg-slate-100/70 p-5 flex items-center justify-center text-center text-xs font-medium text-slate-600"
-            >
-              Advertisement
-            </div>
-          )}
+          <div className="rounded-3xl border border-blue-200/80 bg-white p-5 shadow-2xs space-y-2">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-blue-700">
+              On-Device Processing
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Your files and inputs stay inside your browser tab. Nothing is uploaded to a server
+              or saved after you close the page.
+            </p>
+          </div>
         </aside>
       </div>
     </main>

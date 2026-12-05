@@ -1,0 +1,17 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+# Uncomment after purchasing snapworkkit.com on Hostinger:
+# [[redirects]]
+#   from = "https://snapworkkit.netlify.app/*"
+#   to = "https://snapworkkit.com/:splat"
+#   status = 301
+#   force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
