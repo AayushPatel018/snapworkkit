@@ -115,6 +115,14 @@ export const TOOL_ITEMS: ToolItem[] = [
     accent: "emerald",
   },
   {
+    title: "AI Background Remover",
+    shortTitle: "Remove Background",
+    href: "/tools/background-remover",
+    category: "Image Tools",
+    summary: "Remove photo backgrounds in your browser and export transparent PNG or white/blue passport JPG.",
+    accent: "emerald",
+  },
+  {
     title: "Attendance Calculator",
     shortTitle: "Attendance Calc",
     href: "/tools/attendance-calculator",
