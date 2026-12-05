@@ -67,11 +67,41 @@ export default function HomePage() {
 
   useEffect(() => {
     const syncFromUrl = () => {
-      setSelectedCategory(parseCategoryFromSearch(window.location.search));
+      const nextCat = parseCategoryFromSearch(window.location.search);
+      setSelectedCategory(nextCat);
+      if (window.location.hash === "#all-tools") {
+        const el = document.getElementById("all-tools");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth" });
+        }
+      }
     };
+
     syncFromUrl();
+
+    // Intercept Next.js client-side Link pushState/replaceState updates
+    const origPushState = window.history.pushState.bind(window.history);
+    const origReplaceState = window.history.replaceState.bind(window.history);
+
+    window.history.pushState = function (...args) {
+      origPushState(...args);
+      syncFromUrl();
+    };
+
+    window.history.replaceState = function (...args) {
+      origReplaceState(...args);
+      syncFromUrl();
+    };
+
     window.addEventListener("popstate", syncFromUrl);
-    return () => window.removeEventListener("popstate", syncFromUrl);
+    window.addEventListener("hashchange", syncFromUrl);
+
+    return () => {
+      window.history.pushState = origPushState;
+      window.history.replaceState = origReplaceState;
+      window.removeEventListener("popstate", syncFromUrl);
+      window.removeEventListener("hashchange", syncFromUrl);
+    };
   }, []);
 
   useEffect(() => {
