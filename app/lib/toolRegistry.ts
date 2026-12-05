@@ -99,6 +99,14 @@ export const TOOL_ITEMS: ToolItem[] = [
     accent: "blue",
   },
   {
+    title: "Passport Size Photo Maker",
+    shortTitle: "Passport Photo",
+    href: "/tools/passport-photo-maker",
+    category: "Image Tools",
+    summary: "Crop 3.5×4.5 cm, 2×2 inch, or 200×230 px passport photos and 4×6 print sheets locally.",
+    accent: "emerald",
+  },
+  {
     title: "Image Compressor",
     shortTitle: "Image Compressor",
     href: "/tools/image-compressor",
