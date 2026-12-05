@@ -13,50 +13,57 @@ interface PhotoPreset {
 
 const PHOTO_PRESETS: PhotoPreset[] = [
   {
-    id: "india-exam-35x45",
-    label: "SSC / UPSC / IBPS (3.5 × 4.5 cm)",
-    sizeNote: "413 × 531 px @ 300 DPI",
-    widthPx: 413,
-    heightPx: 531,
-  },
-  {
-    id: "india-passport-2x2",
-    label: "Indian Passport / Visa (2 × 2 inch)",
-    sizeNote: "600 × 600 px @ 300 DPI",
+    id: "global-2x2-inch",
+    label: "2 × 2 inch (51 × 51 mm)",
+    sizeNote: "US, Global Passport & Visa • 600 × 600 px @ 300 DPI",
     widthPx: 600,
     heightPx: 600,
   },
   {
-    id: "ssc-portal-200x230",
-    label: "Online Form Upload (200 × 230 px)",
-    sizeNote: "200 × 230 px exact",
+    id: "intl-35x45-mm",
+    label: "35 × 45 mm (3.5 × 4.5 cm)",
+    sizeNote: "UK, Schengen / EU, Asia & Global Standard • 413 × 531 px",
+    widthPx: 413,
+    heightPx: 531,
+  },
+  {
+    id: "portal-200x230-px",
+    label: "Online Portal Upload (200 × 230 px)",
+    sizeNote: "Compact web application & admission forms • 200 × 230 px",
     widthPx: 200,
     heightPx: 230,
   },
   {
-    id: "pan-id-25x35",
-    label: "PAN / ID Card (2.5 × 3.5 cm)",
-    sizeNote: "295 × 413 px @ 300 DPI",
+    id: "id-card-25x35-mm",
+    label: "25 × 35 mm (2.5 × 3.5 cm)",
+    sizeNote: "National ID, Student & Driver Card • 295 × 413 px",
     widthPx: 295,
     heightPx: 413,
   },
 ];
 
-const BG_OPTIONS = [
+type BgOptionId = "original" | "white" | "blue" | "offwhite";
+
+const BG_OPTIONS: Array<{ id: BgOptionId; label: string; color: string }> = [
+  { id: "original", label: "Original", color: "transparent" },
   { id: "white", label: "White", color: "#ffffff" },
   { id: "blue", label: "Light Blue", color: "#dbeafe" },
   { id: "offwhite", label: "Off-White", color: "#f8fafc" },
-] as const;
+];
 
 export default function PassportPhotoMakerPage() {
-  const [presetId, setPresetId] = useState<string>("india-exam-35x45");
-  const [bgColor, setBgColor] = useState<string>("#ffffff");
+  const [presetId, setPresetId] = useState<string>("global-2x2-inch");
+  const [bgOption, setBgOption] = useState<BgOptionId>("original");
   const [zoom, setZoom] = useState<number>(1.05);
   const [offsetX, setOffsetX] = useState<number>(0);
   const [offsetY, setOffsetY] = useState<number>(0);
   const [sheetCopies, setSheetCopies] = useState<6 | 8>(8);
   const [fileName, setFileName] = useState<string>("");
+  const [rawFile, setRawFile] = useState<File | null>(null);
   const [loadedImage, setLoadedImage] = useState<HTMLImageElement | null>(null);
+  const [cutoutImage, setCutoutImage] = useState<HTMLImageElement | null>(null);
+  const [bgBusy, setBgBusy] = useState<boolean>(false);
+  const [bgStatus, setBgStatus] = useState<string>("");
   const [singlePreviewUrl, setSinglePreviewUrl] = useState<string>("");
   const [sheetPreviewUrl, setSheetPreviewUrl] = useState<string>("");
   const [singleSizeKb, setSingleSizeKb] = useState<number>(0);
@@ -75,39 +82,96 @@ export default function PassportPhotoMakerPage() {
     };
   }, []);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const decodeBlobToImage = (blob: Blob): Promise<HTMLImageElement> => {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("Could not decode image."));
+      };
+      img.src = url;
+    });
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setError("");
+    setBgStatus("");
     if (!file.type.startsWith("image/")) {
       setError("Please select a valid JPG, PNG, or WebP photo.");
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        setLoadedImage(img);
-        setFileName(file.name);
-        setZoom(1.05);
-        setOffsetX(0);
-        setOffsetY(0);
-      };
-      img.onerror = () => {
-        setError("Could not decode this image file.");
-      };
-      if (typeof reader.result === "string") {
-        img.src = reader.result;
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const img = await decodeBlobToImage(file);
+      setRawFile(file);
+      setLoadedImage(img);
+      setCutoutImage(null);
+      setBgOption("original");
+      setFileName(file.name);
+      setZoom(1.05);
+      setOffsetX(0);
+      setOffsetY(0);
+    } catch {
+      setError("Could not decode this image file.");
+    }
+  };
+
+  const handleSelectBgOption = async (nextOption: BgOptionId) => {
+    setBgOption(nextOption);
+    setError("");
+
+    if (nextOption === "original" || cutoutImage || !rawFile || bgBusy) {
+      return;
+    }
+
+    setBgBusy(true);
+    setBgStatus("Removing original background locally in your browser...");
+
+    try {
+      const { removeBackground } = await import("@imgly/background-removal");
+      const cutoutBlob = await removeBackground(rawFile, {
+        progress: (key: string, current: number, total: number) => {
+          if (total > 0) {
+            const pct = Math.min(100, Math.round((current / total) * 100));
+            setBgStatus(
+              key.includes("fetch")
+                ? `Loading local AI model: ${pct}%`
+                : `Separating subject from background: ${pct}%`
+            );
+          }
+        },
+      });
+      const isolatedImg = await decodeBlobToImage(cutoutBlob);
+      setCutoutImage(isolatedImg);
+      setBgStatus("");
+    } catch {
+      setBgStatus("");
+      setBgOption("original");
+      setError(
+        "Automatic background replacement failed on this image. You can still crop and export with the original background."
+      );
+    } finally {
+      setBgBusy(false);
+    }
   };
 
   useEffect(() => {
     if (!loadedImage) return;
     let cancelled = false;
+
+    const sourceImage =
+      bgOption !== "original" && cutoutImage ? cutoutImage : loadedImage;
+
+    const activeBg =
+      BG_OPTIONS.find((b) => b.id === bgOption)?.color || "#ffffff";
 
     // 1. Render single passport photo canvas
     const singleCanvas = document.createElement("canvas");
@@ -116,21 +180,21 @@ export default function PassportPhotoMakerPage() {
     const sCtx = singleCanvas.getContext("2d");
     if (!sCtx) return;
 
-    sCtx.fillStyle = bgColor;
+    sCtx.fillStyle = activeBg === "transparent" ? "#ffffff" : activeBg;
     sCtx.fillRect(0, 0, singleCanvas.width, singleCanvas.height);
 
     const baseScale = Math.max(
-      singleCanvas.width / loadedImage.width,
-      singleCanvas.height / loadedImage.height
+      singleCanvas.width / sourceImage.width,
+      singleCanvas.height / sourceImage.height
     );
-    const drawW = loadedImage.width * baseScale * zoom;
-    const drawH = loadedImage.height * baseScale * zoom;
+    const drawW = sourceImage.width * baseScale * zoom;
+    const drawH = sourceImage.height * baseScale * zoom;
     const drawX =
       (singleCanvas.width - drawW) / 2 + (offsetX / 100) * singleCanvas.width;
     const drawY =
       (singleCanvas.height - drawH) / 2 + (offsetY / 100) * singleCanvas.height;
 
-    sCtx.drawImage(loadedImage, drawX, drawY, drawW, drawH);
+    sCtx.drawImage(sourceImage, drawX, drawY, drawW, drawH);
 
     // 2. Render 4x6 inch printable sheet (1800 x 1200 px landscape @ 300 DPI)
     const sheetCanvas = document.createElement("canvas");
@@ -195,27 +259,36 @@ export default function PassportPhotoMakerPage() {
     return () => {
       cancelled = true;
     };
-  }, [loadedImage, activePreset, bgColor, zoom, offsetX, offsetY, sheetCopies]);
+  }, [
+    loadedImage,
+    cutoutImage,
+    activePreset,
+    bgOption,
+    zoom,
+    offsetX,
+    offsetY,
+    sheetCopies,
+  ]);
 
   const baseName = fileName ? fileName.replace(/\.[^.]+$/, "") : "passport-photo";
 
   return (
     <ToolShell
       title="Passport Size Photo Maker"
-      description="Create standard 3.5×4.5 cm, 2×2 inch, or 200×230 px passport photos and printable 4×6 sheets locally in your browser."
+      description="Create standard 2×2 inch, 35×45 mm, or 200×230 px passport and visa photos with automatic background replacement and a printable 4×6 sheet."
       category="Image Tools"
-      guideTitle="How to Make a Passport Photo & 4×6 Print Sheet"
-      guideText="Select your photo (tip: use SnapWorkKit's AI Background Remover first if you want a clean transparent cutout), choose an Indian exam or passport size preset, center your face with the Zoom and Position sliders, and download either a single JPG for online form uploads or an 8-copy 4×6 inch sheet for studio printing."
+      guideTitle="How to Create Compliant Passport & Visa Photos"
+      guideText="Upload a well-lit front-facing portrait, choose an international passport or ID dimension preset (2×2 inch for US and global visas, 35×45 mm for UK, EU/Schengen, and Asia), and pick White, Light Blue, or Off-White to automatically replace your existing background locally in your browser. Download either a single JPG for online portals or an 8-photo 4×6 inch sheet at 300 DPI for printing."
       faqs={[
         {
-          question: "Which size should I choose for SSC, UPSC, or IBPS online forms?",
+          question: "Which size should I choose for international passports and visas?",
           answer:
-            "Most Indian recruitment forms accept either 3.5 × 4.5 cm (413 × 531 px) or 200 × 230 px with a white or light background. If the portal requires a strict 20KB–50KB file size, pass the downloaded photo through SnapWorkKit's Image Compressor.",
+            "Choose 2 × 2 inch (51 × 51 mm / 600 × 600 px) for US, Canadian, and global visa applications, or 35 × 45 mm (413 × 531 px) for UK, Schengen/European, Australian, and Asian passport standards.",
         },
         {
-          question: "How do I print the 4×6 sheet at a photo studio?",
+          question: "How does background replacement work?",
           answer:
-            "Download the 4×6 Inch Sheet JPG (1800 × 1200 px at 300 DPI) and ask any local photo shop for a standard 4×6 glossy print—you get 6 or 8 passport photos with faint cutting borders.",
+            "When you select White, Light Blue, or Off-White, SnapWorkKit runs local browser segmentation to separate you from your original background and fills the new solid backdrop behind you without uploading your photo.",
         },
       ]}
     >
@@ -225,12 +298,12 @@ export default function PassportPhotoMakerPage() {
             {fileName ? `Selected: ${fileName}` : "Upload your portrait photo (JPG, PNG, WebP)"}
           </span>
           <span className="text-xs text-slate-600 mt-1">
-            100% browser processing • Your photo never leaves your device
+            Processed 100% locally in your browser • Your photo never leaves your device
           </span>
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            onChange={handleFileChange}
+            onChange={(e) => void handleFileChange(e)}
             className="sr-only"
           />
         </label>
@@ -279,24 +352,27 @@ export default function PassportPhotoMakerPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
-              2. Background Fill:
+              2. Background:
             </span>
             {BG_OPTIONS.map((bg) => (
               <button
                 key={bg.id}
                 type="button"
-                onClick={() => setBgColor(bg.color)}
-                className={`min-h-[36px] inline-flex items-center gap-2 rounded-xl px-3 py-1 text-xs font-bold border transition cursor-pointer ${
-                  bgColor === bg.color
+                disabled={bgBusy}
+                onClick={() => void handleSelectBgOption(bg.id)}
+                className={`min-h-[36px] inline-flex items-center gap-2 rounded-xl px-3 py-1 text-xs font-bold border transition cursor-pointer disabled:opacity-60 ${
+                  bgOption === bg.id
                     ? "border-blue-600 bg-blue-600 text-white"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                <span
-                  className="h-3.5 w-3.5 rounded-full border border-slate-300"
-                  style={{ backgroundColor: bg.color }}
-                  aria-hidden="true"
-                />
+                {bg.id !== "original" && (
+                  <span
+                    className="h-3.5 w-3.5 rounded-full border border-slate-300"
+                    style={{ backgroundColor: bg.color }}
+                    aria-hidden="true"
+                  />
+                )}
                 <span>{bg.label}</span>
               </button>
             ))}
@@ -322,6 +398,12 @@ export default function PassportPhotoMakerPage() {
             ))}
           </div>
         </div>
+
+        {bgBusy && (
+          <div className="rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-3 text-xs sm:text-sm font-semibold text-blue-800">
+            {bgStatus || "Updating background..."}
+          </div>
+        )}
 
         {loadedImage && singlePreviewUrl && (
           <div className="space-y-5 pt-2 border-t border-slate-100">

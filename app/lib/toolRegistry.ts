@@ -103,7 +103,7 @@ export const TOOL_ITEMS: ToolItem[] = [
     shortTitle: "Passport Photo",
     href: "/tools/passport-photo-maker",
     category: "Image Tools",
-    summary: "Crop 3.5×4.5 cm, 2×2 inch, or 200×230 px passport photos and 4×6 print sheets locally.",
+    summary: "Crop 2×2 inch, 35×45 mm, or 200×230 px passport photos with automatic background fill and 4×6 print sheets.",
     accent: "emerald",
   },
   {
@@ -111,7 +111,7 @@ export const TOOL_ITEMS: ToolItem[] = [
     shortTitle: "Image Compressor",
     href: "/tools/image-compressor",
     category: "Image Tools",
-    summary: "Shrink photos to 20, 50 or 100 KB for forms and uploads.",
+    summary: "Shrink photos to 20, 50 or 100 KB for online portals and web uploads.",
     accent: "emerald",
   },
   {
@@ -127,7 +127,7 @@ export const TOOL_ITEMS: ToolItem[] = [
     shortTitle: "Remove Background",
     href: "/tools/background-remover",
     category: "Image Tools",
-    summary: "Remove photo backgrounds in your browser and export transparent PNG or white/blue passport JPG.",
+    summary: "Remove photo backgrounds in your browser and export transparent PNG or solid-color JPG.",
     accent: "emerald",
   },
   {
@@ -135,7 +135,7 @@ export const TOOL_ITEMS: ToolItem[] = [
     shortTitle: "Attendance Calc",
     href: "/tools/attendance-calculator",
     category: "Student Tools",
-    summary: "See how many classes you can skip and stay above 75%.",
+    summary: "See how many classes you can skip and stay above your target attendance.",
     accent: "amber",
   },
   {
@@ -143,7 +143,7 @@ export const TOOL_ITEMS: ToolItem[] = [
     shortTitle: "CGPA Calculator",
     href: "/tools/cgpa-calculator",
     category: "Student Tools",
-    summary: "Work out semester and cumulative grades from credits.",
+    summary: "Work out semester and cumulative GPA from course credits.",
     accent: "amber",
   },
   {
@@ -159,7 +159,7 @@ export const TOOL_ITEMS: ToolItem[] = [
     shortTitle: "Percentage Calc",
     href: "/tools/percentage-calculator",
     category: "Student Tools",
-    summary: "Marks to percentage, percentage to marks, or percentage change.",
+    summary: "Score to percentage, percentage to score, or percentage change.",
     accent: "amber",
   },
   {
@@ -167,15 +167,15 @@ export const TOOL_ITEMS: ToolItem[] = [
     shortTitle: "Age Calculator",
     href: "/tools/age-calculator",
     category: "Student Tools",
-    summary: "Calculate exact age in years, months, and days for exam eligibility.",
+    summary: "Calculate exact age in years, months, and days for application eligibility.",
     accent: "amber",
   },
   {
-    title: "EMI, GST & SIP Calculator",
-    shortTitle: "EMI & GST Calc",
+    title: "Loan EMI, Tax & SIP Calculator",
+    shortTitle: "EMI & Tax Calc",
     href: "/tools/financial-calculator",
     category: "Student Tools",
-    summary: "Calculate loan EMI, CGST/SGST tax split, and SIP returns instantly.",
+    summary: "Calculate loan EMI, sales tax/GST split, and compound investment returns instantly.",
     accent: "amber",
   },
   {

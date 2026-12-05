@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/app/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Passport Size Photo Maker Online — 3.5x4.5 cm, 2x2 Inch & 4x6 Print Sheet",
+  title: "Passport Size Photo Maker — 2x2 Inch, 35x45 mm & 4x6 Print Sheet",
   description:
-    "Create Indian passport, SSC, UPSC, and visa photos in your browser. Crop, zoom, add a white or light blue background, and download a single JPG or printable 4x6 sheet.",
+    "Create standard 2x2 inch (51x51 mm) and 35x45 mm passport and visa photos in your browser. Automatically replace backgrounds with white or light blue and export a 4x6 print sheet.",
   path: "/tools/passport-photo-maker",
 });
 
