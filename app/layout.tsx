@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import MobileNav from "@/app/components/MobileNav";
 import ConsentBanner from "@/app/components/ConsentBanner";
@@ -12,6 +13,27 @@ import {
   PRIMARY_NAV_LINKS,
   SITE_URL,
 } from "@/app/lib/site";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-heading",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -47,12 +69,13 @@ const FOOTER_POPULAR_TOOLS = [
   { label: "Merge PDF", href: "/tools/merge-pdf" },
   { label: "Word to PDF", href: "/tools/word-to-pdf" },
   { label: "PDF Compressor", href: "/tools/pdf-compressor" },
-  { label: "Image Compressor (20KB/50KB)", href: "/tools/image-compressor" },
-  { label: "Image Resizer", href: "/tools/image-resizer-converter" },
+  { label: "Passport Photo Maker", href: "/tools/passport-photo-maker" },
+  { label: "Image Compressor", href: "/tools/image-compressor" },
+  { label: "AI Background Remover", href: "/tools/background-remover" },
 ];
 
 const FOOTER_STUDENT_DEV_TOOLS = [
-  { label: "75% Attendance Calculator", href: "/tools/attendance-calculator" },
+  { label: "Attendance Calculator", href: "/tools/attendance-calculator" },
   { label: "CGPA & SGPA Calculator", href: "/tools/cgpa-calculator" },
   { label: "Markdown Formatter", href: "/tools/markdown-editor" },
   { label: "JSON Formatter", href: "/tools/json-formatter" },
@@ -60,7 +83,7 @@ const FOOTER_STUDENT_DEV_TOOLS = [
 ];
 
 const FOOTER_COMPANY_LINKS = [
-  { label: "All 27 Tools", href: "/#all-tools" },
+  { label: "All 29 Tools", href: "/#all-tools" },
   { label: "Guides & Blog", href: "/blog" },
   { label: "Prompt Library", href: "/prompts" },
   { label: "About", href: "/about" },
@@ -74,8 +97,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="theme-ocean" data-theme="ocean">
-      <body className="min-h-dvh flex flex-col bg-[#eef6ff] text-slate-900 antialiased">
+    <html
+      lang="en"
+      className={`theme-ocean ${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      data-theme="ocean"
+    >
+      <body className="min-h-dvh flex flex-col bg-[#eef6ff] text-slate-900 font-sans antialiased">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-blue-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white"
@@ -133,8 +160,8 @@ export default function RootLayout({
                 </Link>
 
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-sm">
-                  Fast, free browser utilities for PDFs, exam-form photos, student calculators, and
-                  developer formatting. Every file stays on your device.
+                  Fast, free browser utilities for PDFs, passport &amp; web photos, student
+                  calculators, and developer formatting. Every file stays on your device.
                 </p>
 
                 <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-xs font-bold text-emerald-800">
