@@ -32,7 +32,7 @@ html {
 
 body {
   min-height: 100dvh;
-  background-color: #d6e7fc;
+  background-color: #cfe2fb;
   color: #0b1324;
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
@@ -54,24 +54,26 @@ body {
   }
 }
 
-/* Rich Ocean Blue Surface Palette */
+/* Rich Ocean Blue Surface Palette (Zero Harsh White) */
 html.theme-ocean body,
 html.theme-ocean .bg-\[\#eef6ff\] {
-  background-color: #d6e7fc !important;
+  background-color: #cfe2fb !important;
 }
 
 html.theme-ocean header,
 html.theme-ocean footer,
 html.theme-ocean .bg-\[\#e3f0ff\],
 html.theme-ocean .bg-\[\#e3f0ff\]\/95 {
-  background-color: #c2daf9 !important;
+  background-color: #bad5f8 !important;
 }
 
+/* Cards & Panels (Replaced white with Soft Ocean Tint) */
 html.theme-ocean .bg-white,
 html.theme-ocean .bg-white\/95 {
-  background-color: #f4f9ff !important;
+  background-color: #e6f0fe !important;
 }
 
+/* Inner Inputs & Secondary Pills */
 html.theme-ocean .bg-slate-50,
 html.theme-ocean .bg-slate-50\/60,
 html.theme-ocean .bg-slate-50\/70,
@@ -79,7 +81,7 @@ html.theme-ocean .bg-slate-50\/80,
 html.theme-ocean .bg-slate-100,
 html.theme-ocean .bg-slate-100\/70,
 html.theme-ocean .bg-slate-100\/90 {
-  background-color: #dfecfd !important;
+  background-color: #d9e8fc !important;
 }
 
 html.theme-ocean .border-slate-200,
@@ -88,5 +90,5 @@ html.theme-ocean .border-slate-200\/90,
 html.theme-ocean .border-slate-300,
 html.theme-ocean .border-blue-200\/80,
 html.theme-ocean .border-blue-200\/90 {
-  border-color: #a9caf7 !important;
+  border-color: #9ec2f5 !important;
 }
