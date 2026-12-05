@@ -38,14 +38,14 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${BRAND_NAME} — Everyday File Tools That Stay on Your Device`,
+    default: `${BRAND_NAME} — Free Online File Tools`,
     template: `%s — ${BRAND_NAME}`,
   },
   description: BRAND_TAGLINE,
   openGraph: {
     type: "website",
     siteName: BRAND_NAME,
-    title: `${BRAND_NAME} — Everyday File Tools That Stay on Your Device`,
+    title: `${BRAND_NAME} — Free Online File Tools`,
     description: BRAND_TAGLINE,
     url: SITE_URL,
     images: [
@@ -53,13 +53,13 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: `${BRAND_NAME} — Privacy-First Browser Tools`,
+        alt: `${BRAND_NAME} — Free Online File Tools`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${BRAND_NAME} — Everyday File Tools That Stay on Your Device`,
+    title: `${BRAND_NAME} — Free Online File Tools`,
     description: BRAND_TAGLINE,
     images: ["/opengraph-image"],
   },
@@ -102,7 +102,7 @@ export default function RootLayout({
       className={`theme-ocean ${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       data-theme="ocean"
     >
-      <body className="min-h-dvh flex flex-col bg-[#eef6ff] text-slate-900 font-sans antialiased">
+      <body className="min-h-dvh flex flex-col bg-[#cfe2fb] text-slate-900 font-sans antialiased">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-blue-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white"
@@ -110,7 +110,7 @@ export default function RootLayout({
           Skip to main content
         </a>
 
-        <header className="sticky top-0 z-30 border-b border-blue-200/80 bg-[#e3f0ff]/95 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-blue-200/80 bg-[#bad5f8]/95 backdrop-blur">
           <div className="mx-auto max-w-6xl h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
             <Link
               href="/"
@@ -144,7 +144,7 @@ export default function RootLayout({
           {children}
         </div>
 
-        <footer className="border-t border-blue-200/90 bg-[#e3f0ff] mt-16">
+        <footer className="border-t border-blue-200/90 bg-[#bad5f8] mt-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-blue-200/80">
               {/* Column 1: Brand & Privacy Promise */}
@@ -159,7 +159,7 @@ export default function RootLayout({
                   <span>{BRAND_NAME}</span>
                 </Link>
 
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-sm">
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-sm">
                   Fast, free browser utilities for PDFs, passport &amp; web photos, student
                   calculators, and developer formatting. Every file stays on your device.
                 </p>
@@ -172,15 +172,15 @@ export default function RootLayout({
 
               {/* Column 2: PDF & Image Tools */}
               <div className="lg:col-span-3 space-y-3">
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-900">
                   PDF &amp; Image Tools
                 </h2>
-                <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
+                <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
                   {FOOTER_POPULAR_TOOLS.map((item) => (
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="hover:text-blue-700 hover:underline transition"
+                        className="hover:text-blue-800 hover:underline transition"
                       >
                         {item.label}
                       </Link>
@@ -191,15 +191,15 @@ export default function RootLayout({
 
               {/* Column 3: Student & Dev Tools */}
               <div className="lg:col-span-3 space-y-3">
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-900">
                   Student &amp; Dev Tools
                 </h2>
-                <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
+                <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
                   {FOOTER_STUDENT_DEV_TOOLS.map((item) => (
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="hover:text-blue-700 hover:underline transition"
+                        className="hover:text-blue-800 hover:underline transition"
                       >
                         {item.label}
                       </Link>
@@ -210,15 +210,15 @@ export default function RootLayout({
 
               {/* Column 4: Resources & Legal */}
               <div className="lg:col-span-2 space-y-3">
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-900">
                   Resources
                 </h2>
-                <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
+                <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
                   {FOOTER_COMPANY_LINKS.map((item) => (
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        className="hover:text-blue-700 hover:underline transition"
+                        className="hover:text-blue-800 hover:underline transition"
                       >
                         {item.label}
                       </Link>
@@ -229,28 +229,28 @@ export default function RootLayout({
             </div>
 
             {/* Bottom Legal & Contact Bar */}
-            <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600">
+            <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-700">
               <div className="flex flex-wrap items-center gap-2">
                 <span>
                   © 2026 {BRAND_NAME}. Built by Aayush Patel.
                 </span>
-                <span className="text-slate-400">•</span>
+                <span className="text-slate-500">•</span>
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="font-semibold text-blue-700 hover:underline"
+                  className="font-semibold text-blue-800 hover:underline"
                 >
                   {CONTACT_EMAIL}
                 </a>
               </div>
 
               <nav aria-label="Legal Navigation" className="flex flex-wrap items-center gap-5 font-semibold">
-                <Link href="/privacy-policy" className="hover:text-blue-700 transition">
+                <Link href="/privacy-policy" className="hover:text-blue-800 transition">
                   Privacy Policy
                 </Link>
-                <Link href="/terms" className="hover:text-blue-700 transition">
+                <Link href="/terms" className="hover:text-blue-800 transition">
                   Terms of Use
                 </Link>
-                <Link href="/sitemap.xml" className="hover:text-blue-700 transition">
+                <Link href="/sitemap.xml" className="hover:text-blue-800 transition">
                   Sitemap
                 </Link>
               </nav>
