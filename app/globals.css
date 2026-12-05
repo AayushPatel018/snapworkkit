@@ -8,7 +8,7 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   scrollbar-width: thin;
-  scrollbar-color: #60a5fa #cfe2fb;
+  scrollbar-color: #0f766e #cfe2fb;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -17,7 +17,7 @@ html {
   }
 }
 
-/* Custom Slim Ocean Blue Scrollbar (Chrome, Edge, Safari) */
+/* Custom Slim Teal/Cyan Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -34,13 +34,13 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #7bb4f8;
+  background-color: #14b8a6;
   border-radius: 9999px;
   border: 2px solid #cfe2fb;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #2563eb;
+  background-color: #0f766e;
 }
 
 @layer base {
@@ -82,6 +82,26 @@ body {
   }
 }
 
+/* WCAG AA Accessible Deep Teal Primary Branding (Contrast > 4.9:1) */
+.bg-blue-600, .bg-blue-600\/90 {
+  background-color: #0f766e !important;
+}
+.hover\:bg-blue-700:hover {
+  background-color: #115e59 !important;
+}
+.text-blue-600 {
+  color: #0f766e !important;
+}
+.border-blue-600 {
+  border-color: #0f766e !important;
+}
+
+/* Active Category Pill */
+.bg-blue-600.text-white {
+  background-color: #0f766e !important;
+  color: #ffffff !important;
+}
+
 /* Ocean Blue Backdrop + Cool Mint / Aqua Frost Card Palette */
 html.theme-ocean body,
 html.theme-ocean .bg-\[\#eef6ff\] {
@@ -92,7 +112,7 @@ html.theme-ocean header,
 html.theme-ocean footer,
 html.theme-ocean .bg-\[\#e3f0ff\],
 html.theme-ocean .bg-\[\#e3f0ff\]\/95 {
-  background-color: #bad5f8 !important;
+  background-color: #0b162c !important;
 }
 
 /* Cards & Panels (Cool Mint / Aqua Frost) */
