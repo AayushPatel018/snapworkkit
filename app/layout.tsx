@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import MobileNav from "@/app/components/MobileNav";
@@ -114,12 +115,19 @@ export default function RootLayout({
           <div className="mx-auto max-w-6xl h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="inline-flex items-center gap-2.5 font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 hover:opacity-90 transition"
             >
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white text-xs font-black tracking-tighter">
-                sw
+              <Image
+                src="/logo.png"
+                alt={`${BRAND_NAME} logo`}
+                width={36}
+                height={36}
+                className="h-9 w-auto rounded-lg object-contain"
+                priority
+              />
+              <span className="font-extrabold tracking-tight text-slate-950">
+                Snap<span className="text-blue-800">Work</span>Kit
               </span>
-              <span>{BRAND_NAME}</span>
             </Link>
 
             <div className="flex items-center gap-2">
@@ -147,16 +155,22 @@ export default function RootLayout({
         <footer className="border-t border-blue-200/90 bg-[#bad5f8] mt-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-blue-200/80">
-              {/* Column 1: Brand & Privacy Promise */}
-              <div className="lg:col-span-4 space-y-3.5">
+              {/* Column 1: Brand Logo & Privacy Promise */}
+              <div className="lg:col-span-4 space-y-4">
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-2.5 font-extrabold text-lg tracking-tight text-slate-900"
+                  className="inline-flex items-center gap-2.5 font-extrabold text-lg tracking-tight text-slate-900 hover:opacity-90 transition"
                 >
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white text-xs font-black tracking-tighter">
-                    sw
+                  <Image
+                    src="/logo.png"
+                    alt={`${BRAND_NAME} logo`}
+                    width={32}
+                    height={32}
+                    className="h-8 w-auto rounded-lg object-contain"
+                  />
+                  <span className="font-extrabold tracking-tight text-slate-950">
+                    Snap<span className="text-blue-800">Work</span>Kit
                   </span>
-                  <span>{BRAND_NAME}</span>
                 </Link>
 
                 <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-sm">
