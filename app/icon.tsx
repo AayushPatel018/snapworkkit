@@ -17,16 +17,17 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#2563eb",
           borderRadius: 16,
+          background: "linear-gradient(135deg, #0b162c 0%, #0f766e 60%, #14b8a6 100%)",
+          border: "2px solid #2dd4bf",
           color: "#ffffff",
           fontSize: 30,
           fontWeight: 900,
-          letterSpacing: "-0.04em",
+          letterSpacing: "-0.05em",
           fontFamily: "sans-serif",
         }}
       >
-        SW
+        sw
       </div>
     ),
     {
