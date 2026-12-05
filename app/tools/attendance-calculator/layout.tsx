@@ -1,11 +1,14 @@
+import React from "react";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/app/lib/seo";
 
-export const metadata: Metadata = {
-  title: "75% Attendance Calculator for College Students",
+export const metadata: Metadata = buildPageMetadata({
+  title: "75% Attendance Calculator — Check Classes Needed or Safe Bunks",
   description:
-    "Calculate how many classes you need to attend or can safely skip to maintain 75% attendance.",
-};
+    "Calculate your current college attendance percentage and see exact lectures needed to reach 75% or how many classes you can safely skip.",
+  path: "/tools/attendance-calculator",
+});
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default function AttendanceCalculatorLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <>{children}</>;
 }

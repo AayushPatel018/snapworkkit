@@ -15,9 +15,6 @@ export const metadata: Metadata = {
     template: `%s — ${BRAND_NAME}`,
   },
   description: BRAND_TAGLINE,
-  alternates: {
-    canonical: SITE_URL,
-  },
   openGraph: {
     type: "website",
     siteName: BRAND_NAME,

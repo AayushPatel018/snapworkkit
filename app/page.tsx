@@ -1,8 +1,7 @@
 "use client";
 
-import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { TOOL_ITEMS, type ToolItem } from "@/app/lib/toolRegistry";
 
 type CategoryFilter = "All" | ToolItem["category"];
@@ -47,14 +46,33 @@ function getCategoryAccent(category: ToolItem["category"]): string {
   }
 }
 
-function HomeDirectoryInner({
-  initialCategory,
-}: {
-  initialCategory: CategoryFilter;
-}) {
+function parseCategoryFromSearch(search: string): CategoryFilter {
+  const params = new URLSearchParams(search);
+  const raw = params.get("category");
+  if (
+    raw === "PDF Tools" ||
+    raw === "Image Tools" ||
+    raw === "Student Tools" ||
+    raw === "Developer Tools"
+  ) {
+    return raw;
+  }
+  return "All";
+}
+
+export default function HomePage() {
   const [query, setQuery] = useState<string>("");
-  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>(initialCategory);
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>("All");
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const syncFromUrl = () => {
+      setSelectedCategory(parseCategoryFromSearch(window.location.search));
+    };
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -262,39 +280,5 @@ function HomeDirectoryInner({
         </div>
       </section>
     </main>
-  );
-}
-
-function HomeDirectoryContent() {
-  const searchParams = useSearchParams();
-  const initialParam = searchParams.get("category");
-
-  const resolvedInitialCategory: CategoryFilter =
-    initialParam === "PDF Tools" ||
-    initialParam === "Image Tools" ||
-    initialParam === "Student Tools" ||
-    initialParam === "Developer Tools"
-      ? initialParam
-      : "All";
-
-  return (
-    <HomeDirectoryInner
-      key={resolvedInitialCategory}
-      initialCategory={resolvedInitialCategory}
-    />
-  );
-}
-
-export default function HomePage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-slate-600">
-          Loading tools...
-        </div>
-      }
-    >
-      <HomeDirectoryContent />
-    </Suspense>
   );
 }

@@ -10,16 +10,15 @@ import {
   getPostTitle,
   getPostToolHref,
 } from "@/app/lib/blogHelpers";
-import { BRAND_NAME, SITE_URL } from "@/app/lib/site";
+import { buildPageMetadata } from "@/app/lib/seo";
+import { BRAND_NAME } from "@/app/lib/site";
 
-export const metadata: Metadata = {
-  title: "Guides & Tips",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Guides & Tool Walkthroughs",
   description:
-    "Practical guides on PDF workflows, image compression, calculators, and browser-based productivity tools.",
-  alternates: {
-    canonical: `${SITE_URL}/blog`,
-  },
-};
+    "Step-by-step tutorials on merging PDFs privately, resizing photos to 20KB/50KB for Indian exam forms, calculating 75% attendance, CGPA, EMI, and browser utilities.",
+  path: "/blog",
+});
 
 export default function BlogIndexPage() {
   return (

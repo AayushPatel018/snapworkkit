@@ -1,104 +1,73 @@
 import type { Metadata } from "next";
-import { BRAND_NAME, BRAND_TAGLINE, SITE_URL } from "@/app/lib/site";
+import { BRAND_NAME, SITE_URL } from "@/app/lib/site";
 
-export interface BuildPageMetadataInput {
+export interface PageSeoInput {
   title: string;
   description: string;
   path: string;
+  type?: "website" | "article";
+  publishedTime?: string;
+  modifiedTime?: string;
   keywords?: string[];
-  ogImagePath?: string;
+  noIndex?: boolean;
 }
 
-export function canonicalUrl(path: string): string {
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return normalizedPath === "/" ? SITE_URL : `${SITE_URL}${normalizedPath}`;
+export function toAbsoluteUrl(path: string): string {
+  if (!path || path === "/") return SITE_URL;
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  return `${SITE_URL}${cleanPath}`;
 }
 
 export function buildPageMetadata({
   title,
   description,
   path,
+  type = "website",
+  publishedTime,
+  modifiedTime,
   keywords,
-  ogImagePath = "/opengraph-image",
-}: BuildPageMetadataInput): Metadata {
-  const url = canonicalUrl(path);
-  const imageUrl = canonicalUrl(ogImagePath);
+  noIndex = false,
+}: PageSeoInput): Metadata {
+  const canonicalUrl = toAbsoluteUrl(path);
+  const fullTitle = `${title} — ${BRAND_NAME}`;
 
   return {
     title,
     description,
-    keywords,
+    ...(keywords && keywords.length > 0 ? { keywords } : {}),
+    ...(noIndex
+      ? {
+          robots: {
+            index: false,
+            follow: true,
+          },
+        }
+      : {}),
     alternates: {
-      canonical: url,
+      canonical: canonicalUrl,
     },
     openGraph: {
-      type: "website",
+      type,
       siteName: BRAND_NAME,
-      title,
+      title: fullTitle,
       description,
-      url,
+      url: canonicalUrl,
+      ...(type === "article" && publishedTime ? { publishedTime } : {}),
+      ...(type === "article" && modifiedTime ? { modifiedTime } : {}),
       images: [
         {
-          url: imageUrl,
+          url: "/opengraph-image",
           width: 1200,
           height: 630,
-          alt: `${title} — ${BRAND_NAME}`,
+          alt: fullTitle,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: fullTitle,
       description,
-      images: [imageUrl],
-    },
-  };
-}
-
-export interface FaqItem {
-  question: string;
-  answer: string;
-}
-
-export function buildFaqJsonLd(faqs: FaqItem[]): Record<string, unknown> {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
-    })),
-  };
-}
-
-export function buildWebApplicationJsonLd(input: {
-  name: string;
-  description: string;
-  path: string;
-  category: string;
-}): Record<string, unknown> {
-  return {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: input.name,
-    description: input.description,
-    url: canonicalUrl(input.path),
-    applicationCategory: input.category,
-    operatingSystem: "Any (Web Browser)",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
-    provider: {
-      "@type": "Organization",
-      name: BRAND_NAME,
-      url: SITE_URL,
-      description: BRAND_TAGLINE,
+      images: ["/opengraph-image"],
     },
   };
 }

@@ -1,11 +1,14 @@
+import React from "react";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/app/lib/seo";
 
-export const metadata: Metadata = {
-  title: "CGPA to Percentage Calculator Online",
+export const metadata: Metadata = buildPageMetadata({
+  title: "CGPA & SGPA Calculator — Credit-Weighted GPA & Percentage Converter",
   description:
-    "Convert CGPA into percentage quickly using common university and grading conversion formulas.",
-};
+    "Compute semester SGPA and cumulative CGPA from subject credits and grade points, plus convert 10-point CGPA to percentage instantly.",
+  path: "/tools/cgpa-calculator",
+});
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default function CgpaCalculatorLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <>{children}</>;
 }

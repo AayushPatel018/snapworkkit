@@ -1,72 +1,96 @@
 import React from "react";
 import type { Metadata } from "next";
-import { BRAND_NAME, SITE_URL } from "@/app/lib/site";
+import { buildPageMetadata } from "@/app/lib/seo";
+import { BRAND_NAME, CONTACT_EMAIL } from "@/app/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy",
-  description: `How ${BRAND_NAME} protects your privacy with local browser-only file processing, minimal storage, and transparent disclosures.`,
-  alternates: {
-    canonical: `${SITE_URL}/privacy-policy`,
-  },
-};
+  description:
+    "How SnapWorkKit protects your files with client-side browser processing and discloses localStorage, contact form handling, analytics, and advertising cookies.",
+  path: "/privacy-policy",
+});
 
 export default function PrivacyPolicyPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-12 space-y-6">
-      <header className="space-y-2">
-        <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
-          Privacy-First Architecture
-        </span>
-        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-          Privacy Policy
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500">
-          Last updated: November 29, 2026
-        </p>
-      </header>
+      <article className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-5 text-sm sm:text-base text-slate-700 leading-relaxed">
+        <header className="space-y-2">
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            Last Updated: December 2026
+          </span>
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+            Privacy Policy
+          </h1>
+        </header>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-5 text-sm sm:text-base text-slate-700 leading-relaxed">
-        <div className="space-y-2">
+        <section className="space-y-2">
           <h2 className="text-lg font-extrabold text-slate-900">
-            1. Local Browser-Only File Processing
+            1. Local Browser File Processing (Zero Server Uploads)
           </h2>
           <p>
-            {BRAND_NAME} ({SITE_URL}) processes PDFs, images, text, and calculator inputs
-            locally inside your browser. Your files are not uploaded to {BRAND_NAME} servers for
-            conversion, merging, compression, or formatting.
+            When you use PDF, image, text, QR code, password, or calculator tools on {BRAND_NAME},
+            your files and form inputs are processed strictly inside your local web browser. We do
+            not upload, store, view, or transmit your documents or photos to any backend server.
           </p>
-        </div>
+        </section>
 
-        <div className="space-y-2">
-          <h2 className="text-lg font-extrabold text-slate-900">2. Browser Local Storage</h2>
-          <p>
-            Certain tools may use your browser&apos;s <code>localStorage</code> to remember
-            convenience settings (such as calculator inputs or UI preferences) on your device.
-            You can clear this data at any time through your browser settings.
-          </p>
-        </div>
-
-        <div className="space-y-2">
-          <h2 className="text-lg font-extrabold text-slate-900">3. Contact Form Submissions</h2>
-          <p>
-            When you voluntarily submit the Contact form, your name, email address, topic, and
-            message are transmitted to Web3Forms solely to deliver your inquiry to us. Do not
-            submit confidential documents through the contact form.
-          </p>
-        </div>
-
-        <div className="space-y-2">
+        <section className="space-y-2">
           <h2 className="text-lg font-extrabold text-slate-900">
-            4. Analytics, Advertising &amp; Consent
+            2. Browser Storage (localStorage &amp; Service Worker Cache)
           </h2>
           <p>
-            We may use privacy-conscious analytics and third-party advertising partners (such as
-            Google AdSense) to keep {BRAND_NAME} free. Where required by law (including the
-            EEA/UK and India&apos;s Digital Personal Data Protection Act, 2023), we request user
-            consent before setting non-essential or advertising cookies.
+            {BRAND_NAME} uses your browser&apos;s <code>localStorage</code> solely to remember your
+            selected color theme (<code>snapworkkit-theme</code>) and cookie/privacy notice
+            acknowledgment. Static application assets may be cached locally by a Service Worker to
+            improve loading speed. You can clear this data anytime in your browser settings.
           </p>
-        </div>
-      </section>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-lg font-extrabold text-slate-900">
+            3. Contact Form Submissions (Web3Forms)
+          </h2>
+          <p>
+            If you voluntarily submit a message through our Contact page, your name, email address,
+            topic, and message text are transmitted securely via <strong>Web3Forms</strong> to deliver
+            your inquiry to our support inbox (<code>{CONTACT_EMAIL}</code>). We use this data only
+            to respond to your request.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-lg font-extrabold text-slate-900">
+            4. Analytics &amp; Future Advertising (Google AdSense)
+          </h2>
+          <p>
+            We may use privacy-friendly aggregated analytics to measure page performance and tool
+            reliability. Once enabled, third-party advertising partners such as{" "}
+            <strong>Google AdSense</strong> may use cookies or web beacons to serve relevant ads
+            based on prior visits to this or other websites. Users can opt out of personalized
+            advertising via Google&apos;s Ads Settings or{" "}
+            <a
+              href="https://www.aboutads.info/choices/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 font-semibold hover:underline"
+            >
+              aboutads.info
+            </a>
+            .
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-lg font-extrabold text-slate-900">5. Contact</h2>
+          <p>
+            For privacy questions, email{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-600 font-bold hover:underline">
+              {CONTACT_EMAIL}
+            </a>
+            .
+          </p>
+        </section>
+      </article>
     </main>
   );
 }

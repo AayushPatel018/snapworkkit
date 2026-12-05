@@ -12,6 +12,7 @@ import {
   getPostTitle,
   getPostToolHref,
 } from "@/app/lib/blogHelpers";
+import { buildPageMetadata } from "@/app/lib/seo";
 import { BRAND_NAME, SITE_URL } from "@/app/lib/site";
 
 interface BlogArticlePageProps {
@@ -29,21 +30,22 @@ export async function generateMetadata({
   const post = BLOG_POSTS.find((item) => getPostSlug(item) === slug);
 
   if (!post) {
-    return {
+    return buildPageMetadata({
       title: "Article Not Found",
-    };
+      description: "The requested guide could not be found.",
+      path: `/blog/${slug}`,
+      noIndex: true,
+    });
   }
 
-  const title = getPostTitle(post);
-  const summary = getPostSummary(post);
-
-  return {
-    title,
-    description: summary,
-    alternates: {
-      canonical: `${SITE_URL}/blog/${getPostSlug(post)}`,
-    },
-  };
+  return buildPageMetadata({
+    title: getPostTitle(post),
+    description: getPostSummary(post),
+    path: `/blog/${getPostSlug(post)}`,
+    type: "article",
+    publishedTime: post.updatedAt,
+    modifiedTime: post.updatedAt,
+  });
 }
 
 export default async function BlogArticlePage({ params }: BlogArticlePageProps) {
@@ -60,9 +62,34 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
   const category = getPostCategory(post);
   const readTime = getPostReadTime(post);
   const toolHref = getPostToolHref(post);
+  const articleUrl = `${SITE_URL}/blog/${getPostSlug(post)}`;
+
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: title,
+    description: summary,
+    url: articleUrl,
+    datePublished: post.updatedAt,
+    dateModified: post.updatedAt,
+    author: {
+      "@type": "Person",
+      name: "Aayush Patel",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: BRAND_NAME,
+      url: SITE_URL,
+    },
+  };
 
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
+
       <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
         <Link href="/blog" className="hover:text-blue-600 transition">
           ← Back to Blog
@@ -90,7 +117,7 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
 
         <div className="pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs text-slate-500">
-            Published on {BRAND_NAME} • Processed locally in your browser
+            By Aayush Patel on {BRAND_NAME} • Processed locally in your browser
           </span>
           {toolHref && (
             <Link

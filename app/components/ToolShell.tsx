@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getRelatedTools } from "@/app/lib/toolRegistry";
+import { ADSENSE_ENABLED, BRAND_NAME, SITE_URL } from "@/app/lib/site";
 
 export interface RelatedToolLink {
   title: string;
@@ -14,6 +15,11 @@ export interface RelatedToolLink {
 export interface BreadcrumbItem {
   label: string;
   href?: string;
+}
+
+export interface ToolFaqItem {
+  question: string;
+  answer: string;
 }
 
 export interface ToolShellProps {
@@ -27,11 +33,16 @@ export interface ToolShellProps {
   guideSection?: React.ReactNode;
   guideTitle?: string;
   guideText?: string;
+  faqs?: ToolFaqItem[];
   faqSection?: React.ReactNode;
   children: React.ReactNode;
 }
 
-function resolveCategoryLabel(category?: string, accent?: string, breadcrumbs?: BreadcrumbItem[]): string | undefined {
+function resolveCategoryLabel(
+  category?: string,
+  accent?: string,
+  breadcrumbs?: BreadcrumbItem[]
+): string | undefined {
   if (category) return category;
   if (breadcrumbs && breadcrumbs.length >= 2 && breadcrumbs[1].label) {
     return breadcrumbs[1].label;
@@ -86,18 +97,20 @@ export default function ToolShell({
   guideSection,
   guideTitle,
   guideText,
+  faqs,
   faqSection,
   children,
 }: ToolShellProps) {
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
   const resolvedRelatedTools =
     relatedTools && relatedTools.length > 0
       ? relatedTools
-      : getRelatedTools(pathname || "", 3);
+      : getRelatedTools(pathname, 3);
 
   const resolvedDescription = description || subtitle || "";
   const resolvedCategory = resolveCategoryLabel(category, accent, breadcrumbs);
   const resolvedCategoryHref = resolveCategoryHref(resolvedCategory);
+  const canonicalToolUrl = `${SITE_URL}${pathname === "/" ? "" : pathname}`;
 
   const normalizedBreadcrumbs: BreadcrumbItem[] =
     breadcrumbs && breadcrumbs.length > 0
@@ -126,8 +139,86 @@ export default function ToolShell({
       </div>
     ) : null);
 
+  const effectiveFaqs: ToolFaqItem[] =
+    faqs && faqs.length > 0
+      ? faqs
+      : !faqSection
+      ? [
+          {
+            question: `Is ${title} free and private to use?`,
+            answer: `Yes. ${title} runs 100% locally inside your web browser. Your files and inputs are never uploaded to any external server, and no account sign-up is required.`,
+          },
+          {
+            question: `Does ${title} work on mobile phones?`,
+            answer: `Yes. All ${BRAND_NAME} tools are mobile-responsive and work in Chrome, Safari, Firefox, and Edge on Android, iOS, Windows, and macOS without installing an app.`,
+          },
+        ]
+      : [];
+
+  const appSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: title,
+    url: canonicalToolUrl,
+    description: resolvedDescription,
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    provider: {
+      "@type": "Organization",
+      name: BRAND_NAME,
+      url: SITE_URL,
+    },
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: normalizedBreadcrumbs.map((crumb, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: crumb.label,
+      item: crumb.href ? `${SITE_URL}${crumb.href}` : canonicalToolUrl,
+    })),
+  };
+
+  const faqSchema =
+    effectiveFaqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: effectiveFaqs.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: item.answer,
+            },
+          })),
+        }
+      : null;
+
   return (
     <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
+
       {/* Clickable Breadcrumb */}
       <nav aria-label="Breadcrumb" className="text-xs sm:text-sm text-slate-500">
         <ol className="flex flex-wrap items-center gap-1.5">
@@ -197,10 +288,26 @@ export default function ToolShell({
             </section>
           )}
 
-          {faqSection && (
+          {faqSection ? (
             <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
               {faqSection}
             </section>
+          ) : (
+            effectiveFaqs.length > 0 && (
+              <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-4">
+                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                  Frequently Asked Questions
+                </h2>
+                <div className="space-y-3 text-sm text-slate-600">
+                  {effectiveFaqs.map((item) => (
+                    <div key={item.question} className="space-y-1">
+                      <h3 className="font-bold text-slate-900">{item.question}</h3>
+                      <p className="leading-relaxed">{item.answer}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )
           )}
         </div>
 
@@ -229,12 +336,14 @@ export default function ToolShell({
             </div>
           )}
 
-          <div
-            aria-label="Advertisement slot"
-            className="min-h-[250px] rounded-3xl border border-dashed border-slate-300 bg-slate-100/70 p-5 flex items-center justify-center text-center text-xs font-medium text-slate-600"
-          >
-            Ad space reserved. Shown only after AdSense approval.
-          </div>
+          {ADSENSE_ENABLED && (
+            <div
+              aria-label="Advertisement slot"
+              className="min-h-[250px] rounded-3xl border border-dashed border-slate-300 bg-slate-100/70 p-5 flex items-center justify-center text-center text-xs font-medium text-slate-600"
+            >
+              Advertisement
+            </div>
+          )}
         </aside>
       </div>
     </main>

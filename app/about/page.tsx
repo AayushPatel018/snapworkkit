@@ -1,66 +1,66 @@
 import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { BRAND_NAME, SITE_URL } from "@/app/lib/site";
+import { buildPageMetadata } from "@/app/lib/seo";
+import { BRAND_NAME, CONTACT_EMAIL } from "@/app/lib/site";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: `Learn about ${BRAND_NAME}, built by Aayush Patel to provide fast, privacy-first browser tools with zero server uploads.`,
-  alternates: {
-    canonical: `${SITE_URL}/about`,
-  },
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: `About ${BRAND_NAME}`,
+  description:
+    "Learn how SnapWorkKit processes PDFs, images, and developer utilities 100% locally in your browser without server file uploads.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-12 space-y-6">
-      <header className="space-y-2">
-        <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+      <article className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-5">
+        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
           About {BRAND_NAME}
         </span>
+
         <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-          Fast, Privacy-First Browser Utilities Built for Everyone
+          Fast, Privacy-First Browser Utilities Built for Everyday Work
         </h1>
-      </header>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-5 text-sm sm:text-base text-slate-700 leading-relaxed">
-        <p>
-          {BRAND_NAME} is an independent web utility platform built and maintained by{" "}
-          <strong className="text-slate-900">Aayush Patel</strong>, a software developer and
-          Master of Computer Applications (MCA) student based in Gujarat, India.
+        <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+          {BRAND_NAME} is a free collection of 23 browser-based utilities created for students,
+          job applicants, developers, and everyday users who need quick document, image, and
+          academic calculations without uploading sensitive personal files to unknown cloud servers.
         </p>
 
-        <p>
-          Most online PDF and image utilities require uploading personal documents, IDs, or
-          invoices to remote servers. {BRAND_NAME} is engineered so tools run directly inside
-          your browser using modern Web APIs (such as <code>pdf-lib</code>, Canvas, and Web
-          Crypto)—meaning your files never leave your device.
+        <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 pt-2">
+          How Our Zero-Upload Architecture Works
+        </h2>
+        <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+          Traditional online PDF mergers and photo compressors upload your mark sheets, ID cards,
+          and resumes to remote servers before processing them. On {BRAND_NAME}, all file
+          transformations run directly inside your device&apos;s browser memory using open web
+          standards—including <strong>pdf-lib</strong>, <strong>HTML5 Canvas</strong>, and the{" "}
+          <strong>Web Crypto API</strong>. Your files never leave your phone or laptop.
         </p>
 
-        <div className="space-y-2">
-          <h2 className="text-lg font-extrabold text-slate-900">What You Can Do Here</h2>
-          <ul className="list-disc pl-5 space-y-1.5">
-            <li>Merge, split, rotate, reorder, and number PDF documents locally.</li>
-            <li>Compress and prepare photos for online forms and web publishing.</li>
-            <li>Use practical student, financial, and developer utilities with zero sign-up.</li>
-          </ul>
-        </div>
+        <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 pt-2">
+          Who Builds &amp; Maintains {BRAND_NAME}
+        </h2>
+        <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+          {BRAND_NAME} is independently built and maintained by <strong>Aayush Patel</strong>, a
+          Master of Computer Applications (MCA) software developer based in Ahmedabad, India.
+          Every tool is tested for mobile usability, WCAG AA accessibility, and offline-ready speed.
+        </p>
 
-        <div className="pt-2 flex flex-wrap gap-3">
-          <Link
-            href="/"
-            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold inline-flex items-center transition"
-          >
-            Explore All Tools
-          </Link>
-          <Link
-            href="/contact"
-            className="min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold inline-flex items-center transition"
-          >
-            Contact Developer
+        <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-slate-600">
+          <span>
+            Questions or tool requests? Email{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold text-blue-600 hover:underline">
+              {CONTACT_EMAIL}
+            </a>
+          </span>
+          <Link href="/contact" className="font-bold text-blue-600 hover:underline">
+            Contact Form →
           </Link>
         </div>
-      </section>
+      </article>
     </main>
   );
 }
