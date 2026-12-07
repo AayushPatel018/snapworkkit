@@ -2,16 +2,15 @@
   command = "npm run build"
   publish = ".next"
 
-# Uncomment after purchasing snapworkkit.com on Hostinger:
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Once you buy snapworkkit.com and attach it in Netlify Domain Management:
+# 1. Set NEXT_PUBLIC_SITE_URL=https://snapworkkit.com in Netlify Environment Variables.
+# 2. Uncomment the 301 redirect block below so old netlify.app URLs forward cleanly:
+#
 # [[redirects]]
 #   from = "https://snapworkkit.netlify.app/*"
 #   to = "https://snapworkkit.com/:splat"
 #   status = 301
 #   force = true
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Frame-Options = "DENY"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
