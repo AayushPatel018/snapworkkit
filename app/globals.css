@@ -2,13 +2,55 @@
 
 :root {
   color-scheme: light;
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --brand-primary: #0f766e;
+  --brand-hover: #115e59;
+  --brand-soft: #f0fdfa;
+  --brand-border: #99f6e4;
+  --status-success: #15803d;
+  --status-warning: #b45309;
+  --status-danger: #b91c1c;
+  --accent-pdf: #be123c;
+  --accent-image: #0369a1;
+  --accent-student: #6d28d9;
+  --accent-dev: #0f766e;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-canvas: #090d16;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --border-default: #334155;
+  --border-strong: #475569;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --brand-primary: #14b8a6;
+  --brand-hover: #2dd4bf;
+  --brand-soft: #042f2e;
+  --brand-border: #115e59;
+  --status-success: #4ade80;
+  --status-warning: #fbbf24;
+  --status-danger: #f87171;
+  --accent-pdf: #fb7185;
+  --accent-image: #38bdf8;
+  --accent-student: #a78bfa;
+  --accent-dev: #2dd4bf;
 }
 
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   scrollbar-width: thin;
-  scrollbar-color: #0f766e #cfe2fb;
+  scrollbar-color: var(--brand-primary) var(--bg-canvas);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -17,7 +59,6 @@ html {
   }
 }
 
-/* Custom Slim Teal/Cyan Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -30,22 +71,29 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: #cfe2fb;
+  background: var(--bg-canvas);
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #14b8a6;
+  background-color: var(--brand-primary);
   border-radius: 9999px;
-  border: 2px solid #cfe2fb;
+  border: 2px solid var(--bg-canvas);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #0f766e;
+  background-color: var(--brand-hover);
 }
 
 @layer base {
   body {
     font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4 {
@@ -56,16 +104,6 @@ html {
   code, pre, kbd, .font-mono {
     font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   }
-}
-
-body {
-  min-height: 100dvh;
-  background-color: #cfe2fb;
-  color: #0b1324;
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  overflow-x: clip;
 }
 
 /* Prevent iOS Safari automatic zoom when focusing inputs below 16px */
@@ -82,61 +120,62 @@ body {
   }
 }
 
-/* WCAG AA Accessible Deep Teal Primary Branding (Contrast > 4.9:1) */
-.bg-blue-600, .bg-blue-600\/90 {
-  background-color: #0f766e !important;
+/* Smooth transition for legacy utility classes across existing tool pages */
+.bg-blue-600,
+.bg-blue-600\/90 {
+  background-color: #0f766e;
 }
 .hover\:bg-blue-700:hover {
-  background-color: #115e59 !important;
+  background-color: #115e59;
 }
 .text-blue-600 {
-  color: #0f766e !important;
+  color: #0f766e;
 }
 .border-blue-600 {
-  border-color: #0f766e !important;
+  border-color: #0f766e;
 }
 
-/* Active Category Pill */
-.bg-blue-600.text-white {
-  background-color: #0f766e !important;
-  color: #ffffff !important;
+/* Dark mode mapping for existing tool cards & surfaces */
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
 }
 
-/* Ocean Blue Backdrop + Cool Mint / Aqua Frost Card Palette */
-html.theme-ocean body,
-html.theme-ocean .bg-\[\#eef6ff\] {
-  background-color: #cfe2fb !important;
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80,
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/70,
+html.dark .bg-slate-100\/90 {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
 }
 
-html.theme-ocean header,
-html.theme-ocean footer,
-html.theme-ocean .bg-\[\#e3f0ff\],
-html.theme-ocean .bg-\[\#e3f0ff\]\/95 {
-  background-color: #0b162c !important;
+html.dark .text-slate-900,
+html.dark .text-slate-950,
+html.dark .text-slate-800 {
+  color: var(--text-primary);
 }
 
-/* Cards & Panels (Cool Mint / Aqua Frost) */
-html.theme-ocean .bg-white,
-html.theme-ocean .bg-white\/95 {
-  background-color: #e6f6f3 !important;
+html.dark .text-slate-700,
+html.dark .text-slate-600 {
+  color: var(--text-secondary);
 }
 
-/* Inner Inputs & Secondary Pills (Soft Seafoam) */
-html.theme-ocean .bg-slate-50,
-html.theme-ocean .bg-slate-50\/60,
-html.theme-ocean .bg-slate-50\/70,
-html.theme-ocean .bg-slate-50\/80,
-html.theme-ocean .bg-slate-100,
-html.theme-ocean .bg-slate-100\/70,
-html.theme-ocean .bg-slate-100\/90 {
-  background-color: #d7eeea !important;
+html.dark .text-slate-500 {
+  color: var(--text-muted);
 }
 
-html.theme-ocean .border-slate-200,
-html.theme-ocean .border-slate-200\/80,
-html.theme-ocean .border-slate-200\/90,
-html.theme-ocean .border-slate-300,
-html.theme-ocean .border-blue-200\/80,
-html.theme-ocean .border-blue-200\/90 {
-  border-color: #9ed4cb !important;
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-300 {
+  border-color: var(--border-default);
+}
+
+html.dark .text-blue-600 {
+  color: #2dd4bf;
 }
