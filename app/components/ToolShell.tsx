@@ -5,6 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getRelatedTools } from "@/app/lib/toolRegistry";
 import { BRAND_NAME, SITE_URL } from "@/app/lib/site";
+import {
+  TOP_TOOL_GUIDES,
+  type TopToolSlug,
+} from "@/app/data/topToolGuides";
 
 export interface RelatedToolLink {
   title: string;
@@ -86,6 +90,14 @@ function resolveCategoryHref(label?: string): string {
   return "/#all-tools";
 }
 
+function getTopToolGuideForPath(pathname: string) {
+  const slug = pathname.replace(/^\/tools\//, "").replace(/\/$/, "");
+  if (Object.prototype.hasOwnProperty.call(TOP_TOOL_GUIDES, slug)) {
+    return TOP_TOOL_GUIDES[slug as TopToolSlug];
+  }
+  return null;
+}
+
 export default function ToolShell({
   title,
   description,
@@ -102,6 +114,9 @@ export default function ToolShell({
   children,
 }: ToolShellProps) {
   const pathname = usePathname() || "/";
+  const deepGuide = getTopToolGuideForPath(pathname);
+  const isBgRemover = pathname === "/tools/background-remover";
+
   const resolvedRelatedTools =
     relatedTools && relatedTools.length > 0
       ? relatedTools
@@ -130,16 +145,57 @@ export default function ToolShell({
           { label: title },
         ];
 
-  const resolvedGuide =
+  const resolvedGuide = deepGuide ? (
+    <div className="space-y-7">
+      <div className="space-y-3">
+        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+          How to Use {deepGuide.name}
+        </h2>
+        <ol className="list-decimal pl-5 space-y-2 text-sm sm:text-base text-slate-700 leading-relaxed">
+          {deepGuide.howItWorksSteps.map((step, idx) => (
+            <li key={idx}>{step}</li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="space-y-6 border-t border-slate-200 pt-6">
+        {deepGuide.sections.map((block, idx) => (
+          <article key={idx} className="space-y-2.5">
+            <h3 className="text-lg font-bold text-slate-900">{block.heading}</h3>
+            {block.paragraphs.map((para, pIdx) => (
+              <p
+                key={pIdx}
+                className="text-sm sm:text-base text-slate-700 leading-relaxed"
+              >
+                {para}
+              </p>
+            ))}
+            {block.bullets && block.bullets.length > 0 && (
+              <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-slate-700">
+                {block.bullets.map((item, bIdx) => (
+                  <li key={bIdx}>{item}</li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  ) : (
     guideSection ||
     (guideTitle && guideText ? (
       <div className="space-y-2.5">
         <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">{guideTitle}</h2>
         <p className="text-sm sm:text-base text-slate-600 leading-relaxed">{guideText}</p>
       </div>
-    ) : null);
+    ) : null)
+  );
 
-  const customFaqs = faqs && faqs.length > 0 ? faqs : [];
+  const customFaqs: ToolFaqItem[] = deepGuide
+    ? deepGuide.faqs
+    : faqs && faqs.length > 0
+      ? faqs
+      : [];
 
   const appSchema = {
     "@context": "https://schema.org",
@@ -147,7 +203,7 @@ export default function ToolShell({
     name: title,
     url: canonicalToolUrl,
     description: resolvedDescription,
-    applicationCategory: "UtilitiesApplication",
+    applicationCategory: deepGuide?.category || "UtilitiesApplication",
     operatingSystem: "Any",
     offers: {
       "@type": "Offer",
@@ -217,7 +273,7 @@ export default function ToolShell({
                   {crumb.href && !isLast ? (
                     <Link
                       href={crumb.href}
-                      className="text-blue-600 hover:text-blue-700 hover:underline font-medium transition"
+                      className="text-teal-700 hover:text-teal-800 hover:underline font-medium transition"
                     >
                       {crumb.label}
                     </Link>
@@ -238,7 +294,7 @@ export default function ToolShell({
         {resolvedCategory && (
           <Link
             href={resolvedCategoryHref}
-            className="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700 hover:bg-blue-100 transition"
+            className="inline-flex items-center rounded-md border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-bold text-teal-800 hover:bg-teal-100 transition"
           >
             {resolvedCategory}
           </Link>
@@ -268,24 +324,29 @@ export default function ToolShell({
             </section>
           )}
 
-          {faqSection ? (
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
-              {faqSection}
+          {customFaqs.length > 0 ? (
+            <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-4">
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                Frequently Asked Questions
+              </h2>
+              <div className="divide-y divide-slate-200 text-sm text-slate-700">
+                {customFaqs.map((item, idx) => (
+                  <details key={item.question} className="py-3.5 first:pt-0 last:pb-0 group" open={idx === 0}>
+                    <summary className="cursor-pointer list-none font-bold text-slate-900 flex items-center justify-between gap-3">
+                      <span>{item.question}</span>
+                      <span aria-hidden="true" className="text-teal-700 font-extrabold group-open:rotate-45 transition">
+                        +
+                      </span>
+                    </summary>
+                    <p className="mt-2 leading-relaxed">{item.answer}</p>
+                  </details>
+                ))}
+              </div>
             </section>
           ) : (
-            customFaqs.length > 0 && (
-              <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs space-y-4">
-                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
-                  Common Questions
-                </h2>
-                <div className="divide-y divide-slate-100 text-sm text-slate-600">
-                  {customFaqs.map((item) => (
-                    <div key={item.question} className="py-3 first:pt-0 last:pb-0 space-y-1">
-                      <h3 className="font-bold text-slate-900">{item.question}</h3>
-                      <p className="leading-relaxed">{item.answer}</p>
-                    </div>
-                  ))}
-                </div>
+            faqSection && (
+              <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xs">
+                {faqSection}
               </section>
             )
           )}
@@ -303,10 +364,10 @@ export default function ToolShell({
                   <li key={tool.href}>
                     <Link
                       href={tool.href}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3 hover:border-blue-400 hover:bg-blue-50/60 transition"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-3 hover:border-teal-600 hover:bg-teal-50/50 transition"
                     >
                       <span className="text-sm font-bold text-slate-900">{tool.title}</span>
-                      <span className="text-xs font-bold text-blue-600" aria-hidden="true">
+                      <span className="text-xs font-bold text-teal-700" aria-hidden="true">
                         →
                       </span>
                     </Link>
@@ -316,13 +377,14 @@ export default function ToolShell({
             </div>
           )}
 
-          <div className="rounded-3xl border border-blue-200/80 bg-white p-5 shadow-2xs space-y-2">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-blue-700">
-              On-Device Processing
+          <div className="rounded-3xl border border-teal-200/80 bg-white p-5 shadow-2xs space-y-2">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-teal-800">
+              {isBgRemover ? "On-Device AI Processing" : "On-Device Processing"}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Your files and inputs stay inside your browser tab. Nothing is uploaded to a server
-              or saved after you close the page.
+              {isBgRemover
+                ? "Your photo stays in your browser and is never uploaded. On first run, the open-source ONNX model (~42 MB) downloads once from the CDN and caches locally for future offline use."
+                : "Your files and inputs stay inside your browser tab. Nothing is uploaded to a server or saved after you close the page."}
             </p>
           </div>
         </aside>
