@@ -38,14 +38,14 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${BRAND_NAME} — Free Online File & Student Tools`,
-    template: `%s — ${BRAND_NAME}`,
+    default: `${BRAND_NAME} — Browser Tools`,
+    template: `%s | ${BRAND_NAME}`,
   },
   description: BRAND_TAGLINE,
   openGraph: {
     type: "website",
     siteName: BRAND_NAME,
-    title: `${BRAND_NAME} — Free Online File & Student Tools`,
+    title: `${BRAND_NAME} — Browser Tools`,
     description: BRAND_TAGLINE,
     url: SITE_URL,
     images: [
@@ -53,13 +53,13 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: `${BRAND_NAME} — Free Online File & Student Tools`,
+        alt: `${BRAND_NAME} — Browser Tools`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${BRAND_NAME} — Free Online File & Student Tools`,
+    title: `${BRAND_NAME} — Browser Tools`,
     description: BRAND_TAGLINE,
     images: ["/opengraph-image"],
   },
