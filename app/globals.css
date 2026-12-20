@@ -140,3 +140,15 @@ html.theme-ocean .border-blue-200\/80,
 html.theme-ocean .border-blue-200\/90 {
   border-color: #9ed4cb !important;
 }
+
+/* Hide scrollbar across Chrome, Safari, Edge, and Firefox while keeping scroll active */
+html,
+body {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
