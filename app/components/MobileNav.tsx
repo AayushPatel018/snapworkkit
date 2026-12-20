@@ -33,7 +33,7 @@ export default function MobileNav() {
         aria-expanded={open}
         aria-controls="mobile-nav-drawer"
         aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-        className="min-h-[42px] min-w-[42px] rounded-xl border border-slate-200 bg-slate-50 text-slate-900 hover:border-teal-600 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 inline-flex items-center justify-center transition cursor-pointer"
+        className="min-h-[42px] min-w-[42px] rounded-xl border border-teal-400/30 bg-teal-950/60 text-white hover:border-teal-300 hover:bg-teal-900/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 inline-flex items-center justify-center transition cursor-pointer"
       >
         {open ? (
           <svg
@@ -67,7 +67,7 @@ export default function MobileNav() {
       {open && (
         <div
           id="mobile-nav-drawer"
-          className="fixed inset-x-0 top-16 z-40 border-b border-slate-200 bg-white px-4 py-5 shadow-lg"
+          className="fixed inset-x-0 top-16 z-40 border-b border-teal-900/60 bg-slate-900 px-4 py-5 shadow-2xl"
         >
           <nav aria-label="Mobile Navigation" className="mx-auto max-w-6xl space-y-4">
             <div className="grid grid-cols-2 gap-2">
@@ -76,20 +76,20 @@ export default function MobileNav() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-slate-900 hover:border-teal-600 hover:text-teal-700 flex items-center"
+                  className="min-h-[44px] rounded-xl border border-slate-700/80 bg-slate-800/80 px-3.5 py-2.5 text-sm font-bold text-slate-100 hover:border-teal-400 hover:text-teal-300 flex items-center"
                 >
                   {item.label}
                 </Link>
               ))}
             </div>
 
-            <div className="border-t border-slate-200 pt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold text-slate-600">
+            <div className="border-t border-slate-800 pt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold text-slate-300">
               {EXTRA_MOBILE_LINKS.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="py-1.5 hover:text-teal-700"
+                  className="py-1.5 hover:text-teal-300"
                 >
                   {item.label}
                 </Link>
