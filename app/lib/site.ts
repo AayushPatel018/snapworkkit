@@ -20,7 +20,7 @@ export const SITE_URL =
   "https://snapworkkit.netlify.app";
 
 export const CONTACT_EMAIL =
-  process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "aayushpatel.dev@gmail.com";
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "snapworkkit@gmail.com";
 
 export const ADSENSE_ENABLED =
   process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true";
