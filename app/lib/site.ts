@@ -29,9 +29,9 @@ export const ADSENSE_CLIENT =
   process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim() || "";
 
 export const PRIMARY_NAV_LINKS = [
-  { label: "PDF", href: "/#cat-pdf" },
-  { label: "Image", href: "/#cat-image" },
-  { label: "Student", href: "/#cat-student" },
-  { label: "Developer", href: "/#cat-dev" },
+  { label: "PDF", href: "/?category=PDF+Tools#all-tools" },
+  { label: "Image", href: "/?category=Image+Tools#all-tools" },
+  { label: "Student", href: "/?category=Student+Tools#all-tools" },
+  { label: "Developer", href: "/?category=Developer+Tools#all-tools" },
   { label: "Blog", href: "/blog" },
 ] as const;
